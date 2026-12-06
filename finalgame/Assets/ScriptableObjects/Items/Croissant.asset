@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d533e5307fd9a8b46bbcc0c820c260f1, type: 3}
+  m_Name: Croissant
+  m_EditorClassIdentifier: Assembly-CSharp::BrewRush.ItemDefinition
+  id: croissant
+  displayName: Croissant
+  icon: {fileID: 21300000, guid: 317a01b81b34014428e8f00ef8227a57, type: 3}
+  prefab: {fileID: 4226401601360776488, guid: 556e9ffebd1da694e9a543d5b59cee14, type: 3}
+  preparationState: 0

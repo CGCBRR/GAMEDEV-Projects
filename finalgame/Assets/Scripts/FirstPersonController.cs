@@ -20,9 +20,12 @@ namespace BrewRush
         private float verticalSpeed;
         private float pitch;
         private bool wantsCursorLock;
+        private bool isDragging;
+        private int cursorCapturedFrame = -1;
 
-        public bool HasControl => isActiveAndEnabled && Application.isFocused &&
+        public bool HasControl => isActiveAndEnabled && !isDragging && Application.isFocused &&
                                   Cursor.lockState == CursorLockMode.Locked;
+        internal bool CanStartDrag => HasControl && cursorCapturedFrame != Time.frameCount;
 
         private void Awake()
         {
@@ -48,6 +51,11 @@ namespace BrewRush
         {
             if (!Application.isFocused)
                 return;
+            if (isDragging)
+            {
+                Move(moveAction.ReadValue<Vector2>(), Time.deltaTime);
+                return;
+            }
 
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
@@ -71,7 +79,14 @@ namespace BrewRush
         {
             moveVelocity = Vector2.zero;
             if (isActiveAndEnabled)
-                SetCursorLock(hasFocus && wantsCursorLock);
+                SetCursorLock(hasFocus && wantsCursorLock && !isDragging);
+        }
+
+        internal void SetDragging(bool active)
+        {
+            isDragging = active;
+            moveVelocity = Vector2.zero;
+            SetCursorLock(!active && isActiveAndEnabled && Application.isFocused && wantsCursorLock);
         }
 
         private void OnDisable()
@@ -101,8 +116,10 @@ namespace BrewRush
             character.Move(velocity * deltaTime);
         }
 
-        private static void SetCursorLock(bool locked)
+        private void SetCursorLock(bool locked)
         {
+            if (locked && Cursor.lockState != CursorLockMode.Locked)
+                cursorCapturedFrame = Time.frameCount;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
         }

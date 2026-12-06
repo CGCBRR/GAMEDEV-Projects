@@ -17,6 +17,11 @@ namespace BrewRush
         private InputAction interactAction;
         private Interactable target;
         private Interactable heldTarget;
+        private string dragPrompt;
+
+        internal Camera ViewCamera => viewCamera;
+        internal float Range => interactionDistance;
+        internal Ray AimRay => new Ray(viewCamera.transform.position, viewCamera.transform.forward);
 
         private void Start()
         {
@@ -27,6 +32,8 @@ namespace BrewRush
 
         private void Update()
         {
+            if (dragPrompt != null)
+                return;
             if (!controller.HasControl)
             {
                 SetTarget(null);
@@ -38,6 +45,7 @@ namespace BrewRush
 
         private void OnDisable()
         {
+            dragPrompt = null;
             SetTarget(null);
         }
 
@@ -49,13 +57,7 @@ namespace BrewRush
 
         private void Tick(bool pressed, bool held, float deltaTime)
         {
-            Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            ray.origin = viewCamera.transform.position;
-            Interactable nextTarget = null;
-            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                nextTarget = hit.collider.GetComponentInParent<Interactable>();
-            SetTarget(IsAvailable(nextTarget) ? nextTarget : null);
+            SetTarget(FindTarget(AimRay));
 
             if (heldTarget != null && (!held || heldTarget.Mode != InteractionMode.Hold))
                 StopHold();
@@ -83,6 +85,25 @@ namespace BrewRush
                 ShowPrompt(target.GetInstruction(heldTarget == target));
             else
                 SetTarget(null);
+        }
+
+        internal Interactable FindTarget(Ray ray)
+        {
+            if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return null;
+            var interactable = hit.collider.GetComponentInParent<Interactable>();
+            return IsAvailable(interactable) ? interactable : null;
+        }
+
+        internal void SetDragPrompt(string instruction)
+        {
+            if (!isActiveAndEnabled)
+                return;
+            if (instruction != null && target != null)
+                SetTarget(null);
+            dragPrompt = instruction;
+            ShowPrompt(instruction);
         }
 
         private static bool IsAvailable(Interactable interactable)
