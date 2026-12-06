@@ -12,6 +12,7 @@ namespace BrewRush
 
         public ItemDefinition Definition => definition;
         public ItemPlacementPoint Placement { get; private set; }
+        public ItemPreparationState PreparationState => Placement?.ProcessingItemState ?? definition.PreparationState;
         public bool IsDragging { get; private set; }
         public override InteractionMode Mode => InteractionMode.InstructionOnly;
         public override bool IsAvailable => definition != null && !IsDragging;

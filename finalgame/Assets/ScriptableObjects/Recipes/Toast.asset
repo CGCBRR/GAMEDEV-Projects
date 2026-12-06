@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Toast
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.RecipeDefinition
   ingredients:
-  - item: {fileID: 11400000, guid: eab20e75725e12b44b89da6de87f7037, type: 2}
+  - item: {fileID: 11400000, guid: 0ec84267ef49417499c659377f03cd41, type: 2}
+    quantity: 1
+  - item: {fileID: 11400000, guid: c456a71f8aa04194e92b5d0713efbd5f, type: 2}
     quantity: 1
   result: {fileID: 11400000, guid: 186de3167883a89448b818e818886cef, type: 2}
+  price: 4

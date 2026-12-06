@@ -16,4 +16,4 @@ MonoBehaviour:
   displayName: Bread
   icon: {fileID: 21300000, guid: cc6530cf588c65d4f9eb0abea5ae60eb, type: 3}
   prefab: {fileID: 1029407125982163087, guid: 87c303c531d1d614fb80b1633c71a187, type: 3}
-  preparationState: 0
+  preparationState: 5

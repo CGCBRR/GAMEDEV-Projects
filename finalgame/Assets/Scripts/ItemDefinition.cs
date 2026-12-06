@@ -8,7 +8,11 @@ namespace BrewRush
         EmptyContainer,
         PreparedIngredient,
         FinishedProduct,
-        InProgressProduct
+        InProgressProduct,
+        Unheated,
+        Heating,
+        Ready,
+        Burnt
     }
 
     [CreateAssetMenu(menuName = "Brew Rush/Item")]

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d533e5307fd9a8b46bbcc0c820c260f1, type: 3}
+  m_Name: Heated Bread
+  m_EditorClassIdentifier: Assembly-CSharp::BrewRush.ItemDefinition
+  id: heated-bread
+  displayName: Heated Bread
+  icon: {fileID: 21300000, guid: e1f069b00a67367489b89aa88829e098, type: 3}
+  prefab: {fileID: 1851473699418374648, guid: fb4677562c943c742920f9fed1eadca9, type: 3}
+  preparationState: 7

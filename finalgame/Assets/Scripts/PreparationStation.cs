@@ -10,13 +10,14 @@ namespace BrewRush
         Completed
     }
 
-    public sealed class PreparationStation : Interactable
+    public class PreparationStation : Interactable
     {
         [SerializeField] private ItemPlacementPoint[] slots = Array.Empty<ItemPlacementPoint>();
         [SerializeField] private RecipeDefinition[] recipes = Array.Empty<RecipeDefinition>();
         [SerializeField, Min(0)] private int outputSlot;
         [SerializeField, Min(0.1f)] private float duration = 2f;
         [SerializeField] private bool holdToPrepare;
+        [SerializeField] private bool startOnPlacement;
         [SerializeField] private string startInstruction;
         [SerializeField] private string processingInstruction;
         [SerializeField] private string[] loadInstructions = Array.Empty<string>();
@@ -28,7 +29,11 @@ namespace BrewRush
 
         public PreparationState State { get; private set; }
         public float Progress => Mathf.Clamp01(elapsed / Mathf.Max(0.1f, duration));
-        public override InteractionMode Mode => holdToPrepare ? InteractionMode.Hold : InteractionMode.Press;
+        public override InteractionMode Mode => startOnPlacement ? InteractionMode.InstructionOnly :
+            holdToPrepare ? InteractionMode.Hold : InteractionMode.Press;
+        protected virtual ItemPreparationState? ActiveItemState => null;
+        protected ItemPlacementPoint OutputPoint => outputSlot >= 0 && outputSlot < slots.Length ? slots[outputSlot] : null;
+        protected DraggableItem CompletedItem => HasCompletedItem() ? completedItem : null;
 
         public override string GetInstruction(bool isHolding)
         {
@@ -49,13 +54,13 @@ namespace BrewRush
 
         public override void Press()
         {
-            if (!holdToPrepare)
+            if (Mode == InteractionMode.Press)
                 TryStart();
         }
 
         public override void BeginHold()
         {
-            if (holdToPrepare)
+            if (Mode == InteractionMode.Hold)
                 TryStart();
         }
 
@@ -82,7 +87,7 @@ namespace BrewRush
             base.OnDisable();
         }
 
-        private void Update()
+        protected virtual void Update()
         {
             if (State == PreparationState.Completed && !HasCompletedItem())
                 ResetStation();
@@ -93,6 +98,8 @@ namespace BrewRush
                 else if (!holdToPrepare)
                     Advance(Time.deltaTime);
             }
+            else if (startOnPlacement)
+                TryStart();
         }
 
         private void TryStart()
@@ -105,7 +112,7 @@ namespace BrewRush
 
             foreach (var slot in slots)
             {
-                if (!slot.TryLockForPreparation(this))
+                if (!slot.TryLockForPreparation(this, ActiveItemState))
                 {
                     UnlockSlots();
                     return;
@@ -190,8 +197,26 @@ namespace BrewRush
 
         private bool HasCompletedItem()
         {
-            return completedItem != null && outputSlot >= 0 && outputSlot < slots.Length &&
-                   slots[outputSlot] != null && slots[outputSlot].Occupant == completedItem;
+            return completedItem != null && OutputPoint != null && OutputPoint.Occupant == completedItem;
+        }
+
+        protected void ReplaceCompletedItem(ItemDefinition replacement)
+        {
+            var point = OutputPoint;
+            if (!HasCompletedItem() || replacement == null || replacement.Prefab == null ||
+                replacement.Prefab.Definition != replacement || !point.TryLockForPreparation(this))
+                return;
+
+            try
+            {
+                var item = Instantiate(replacement.Prefab, point.transform.position, point.transform.rotation);
+                point.CommitPreparation(this, item);
+                completedItem = item;
+            }
+            finally
+            {
+                point.UnlockPreparation(this);
+            }
         }
 
         private void ResetStation()

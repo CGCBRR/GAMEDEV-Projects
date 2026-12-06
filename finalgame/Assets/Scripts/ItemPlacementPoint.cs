@@ -16,15 +16,20 @@ namespace BrewRush
         [SerializeField] private Material targetedMaterial;
         [SerializeField] private Interactable interactionOwner;
         [SerializeField, Min(0f)] private float dragHoverHeight = 0.16f;
+        [SerializeField] private ItemPlacementPoint supportPoint;
+        [SerializeField] private ItemDefinition requiredSupportItem;
+        [SerializeField] private Collider supportedDropTrigger;
 
         private static readonly HashSet<ItemPlacementPoint> active = new();
         private DraggableItem occupant;
         private UnityEngine.Object preparationOwner;
+        private ItemPreparationState? processingItemState;
 
         public string DisplayName => string.IsNullOrEmpty(displayName) ? gameObject.name : displayName;
         public bool DiscardsItems => discardItems;
         public DraggableItem Occupant => occupant;
         public bool IsLocked => preparationOwner != null;
+        internal ItemPreparationState? ProcessingItemState => IsLocked ? processingItemState : null;
         internal Interactable InteractionOwner => interactionOwner;
         internal float DragHoverHeight => dragHoverHeight;
         internal static IEnumerable<ItemPlacementPoint> Active => active;
@@ -36,7 +41,7 @@ namespace BrewRush
 
         public bool CanPlace(DraggableItem item)
         {
-            return isActiveAndEnabled && !IsLocked && item != null && item.isActiveAndEnabled &&
+            return isActiveAndEnabled && HasSupport() && !IsLocked && item != null && item.isActiveAndEnabled &&
                    !item.IsPlacementLocked && (occupant == item || Accepts(item.Definition)) &&
                    !transform.IsChildOf(item.transform) && (occupant == null || occupant == item);
         }
@@ -65,11 +70,12 @@ namespace BrewRush
                 occupant = null;
         }
 
-        internal bool TryLockForPreparation(UnityEngine.Object owner)
+        internal bool TryLockForPreparation(UnityEngine.Object owner, ItemPreparationState? state = null)
         {
-            if (owner == null || IsLocked || DiscardsItems || !isActiveAndEnabled || !HasItem(occupant))
+            if (owner == null || IsLocked || DiscardsItems || !isActiveAndEnabled || !HasItem(occupant) || !HasSupport())
                 return false;
             preparationOwner = owner;
+            processingItemState = state;
             return true;
         }
 
@@ -94,7 +100,28 @@ namespace BrewRush
         internal void UnlockPreparation(UnityEngine.Object owner)
         {
             if (preparationOwner == owner)
+            {
                 preparationOwner = null;
+                processingItemState = null;
+            }
+        }
+
+        private bool HasSupport()
+        {
+            return requiredSupportItem == null ||
+                   (supportPoint != null && supportPoint.isActiveAndEnabled && HasItem(supportPoint.Occupant) &&
+                    supportPoint.Occupant.Definition == requiredSupportItem);
+        }
+
+        private void LateUpdate()
+        {
+            if (requiredSupportItem == null)
+                return;
+            bool supported = HasSupport();
+            if (supportedDropTrigger != null && supportedDropTrigger.enabled != supported)
+                supportedDropTrigger.enabled = supported;
+            if (indicator != null && indicator.enabled != supported)
+                indicator.enabled = supported;
         }
 
         private static bool HasItem(DraggableItem item)
@@ -115,6 +142,10 @@ namespace BrewRush
         {
             active.Remove(this);
             SetPreview(false, false);
+            if (supportedDropTrigger != null)
+                supportedDropTrigger.enabled = false;
+            if (requiredSupportItem != null && indicator != null)
+                indicator.enabled = false;
         }
     }
 }
