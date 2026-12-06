@@ -57,7 +57,10 @@ namespace BrewRush
 
         private void Tick(bool pressed, bool held, float deltaTime)
         {
-            SetTarget(FindTarget(AimRay));
+            Interactable next = FindTarget(AimRay);
+            if (next is DraggableItem item && item.Placement != null && IsAvailable(item.Placement.InteractionOwner))
+                next = item.Placement.InteractionOwner;
+            SetTarget(next);
 
             if (heldTarget != null && (!held || heldTarget.Mode != InteractionMode.Hold))
                 StopHold();

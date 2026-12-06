@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Latte
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.RecipeDefinition
   ingredients:
-  - item: {fileID: 11400000, guid: 22f06077ba8b11c4595ff85c4257aab5, type: 2}
-    quantity: 1
-  - item: {fileID: 11400000, guid: 63a4ad395a1e2fe4f97fe935313a1f06, type: 2}
+  - item: {fileID: 11400000, guid: da2656911b57b8349a2046833046397e, type: 2}
     quantity: 1
   result: {fileID: 11400000, guid: 7fc78b6093302e7428bee11d77cd9fab, type: 2}
+  price: 5

@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Americano
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.RecipeDefinition
   ingredients:
-  - item: {fileID: 11400000, guid: 22f06077ba8b11c4595ff85c4257aab5, type: 2}
-    quantity: 1
-  - item: {fileID: 11400000, guid: fe318f4ccfcaead40b1f543ea39e8d1a, type: 2}
+  - item: {fileID: 11400000, guid: 7127ef064a1c073409053c4a42560373, type: 2}
     quantity: 1
   result: {fileID: 11400000, guid: ff242fe45800eaa4c8bbed2cd5d50631, type: 2}
+  price: 4

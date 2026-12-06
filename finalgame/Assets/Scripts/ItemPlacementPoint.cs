@@ -14,13 +14,19 @@ namespace BrewRush
         [SerializeField] private Material idleMaterial;
         [SerializeField] private Material availableMaterial;
         [SerializeField] private Material targetedMaterial;
+        [SerializeField] private Interactable interactionOwner;
+        [SerializeField, Min(0f)] private float dragHoverHeight = 0.16f;
 
         private static readonly HashSet<ItemPlacementPoint> active = new();
         private DraggableItem occupant;
+        private UnityEngine.Object preparationOwner;
 
         public string DisplayName => string.IsNullOrEmpty(displayName) ? gameObject.name : displayName;
         public bool DiscardsItems => discardItems;
         public DraggableItem Occupant => occupant;
+        public bool IsLocked => preparationOwner != null;
+        internal Interactable InteractionOwner => interactionOwner;
+        internal float DragHoverHeight => dragHoverHeight;
         internal static IEnumerable<ItemPlacementPoint> Active => active;
 
         public bool Accepts(ItemDefinition item)
@@ -30,7 +36,8 @@ namespace BrewRush
 
         public bool CanPlace(DraggableItem item)
         {
-            return isActiveAndEnabled && item != null && item.isActiveAndEnabled && Accepts(item.Definition) &&
+            return isActiveAndEnabled && !IsLocked && item != null && item.isActiveAndEnabled &&
+                   !item.IsPlacementLocked && (occupant == item || Accepts(item.Definition)) &&
                    !transform.IsChildOf(item.transform) && (occupant == null || occupant == item);
         }
 
@@ -56,6 +63,43 @@ namespace BrewRush
         {
             if (occupant == item)
                 occupant = null;
+        }
+
+        internal bool TryLockForPreparation(UnityEngine.Object owner)
+        {
+            if (owner == null || IsLocked || DiscardsItems || !isActiveAndEnabled || !HasItem(occupant))
+                return false;
+            preparationOwner = owner;
+            return true;
+        }
+
+        internal bool HasLockedInput(UnityEngine.Object owner, ItemDefinition expected)
+        {
+            return owner != null && preparationOwner == owner && isActiveAndEnabled && HasItem(occupant) &&
+                   occupant.Definition == expected;
+        }
+
+        internal void CommitPreparation(UnityEngine.Object owner, DraggableItem result = null)
+        {
+            if (owner == null || preparationOwner != owner || !HasItem(occupant))
+                return;
+            occupant.Discard();
+            if (result != null)
+            {
+                occupant = result;
+                result.Attach(this);
+            }
+        }
+
+        internal void UnlockPreparation(UnityEngine.Object owner)
+        {
+            if (preparationOwner == owner)
+                preparationOwner = null;
+        }
+
+        private static bool HasItem(DraggableItem item)
+        {
+            return item != null && item.isActiveAndEnabled && !item.IsDragging;
         }
 
         internal void SetPreview(bool available, bool targeted)

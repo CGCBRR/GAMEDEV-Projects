@@ -94,7 +94,7 @@ namespace BrewRush
                 hit.collider.TryGetComponent(out ItemPlacementPoint point) && point.CanPlace(heldItem) &&
                 FitsAt(heldItem, point.transform.position, point.transform.rotation))
             {
-                Vector3 hover = point.transform.position + Vector3.up * HoverHeight;
+                Vector3 hover = point.transform.position + Vector3.up * point.DragHoverHeight;
                 MoveSafely(heldItem, hover);
                 if (Vector3.Distance(heldItem.transform.position, hover) <= SnapTolerance)
                     return point;

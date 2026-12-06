@@ -15,6 +15,7 @@ namespace BrewRush
         public bool IsDragging { get; private set; }
         public override InteractionMode Mode => InteractionMode.InstructionOnly;
         public override bool IsAvailable => definition != null && !IsDragging;
+        internal bool IsPlacementLocked => Placement != null && Placement.IsLocked;
         internal BoxCollider Body { get; private set; }
 
         private void Awake()
@@ -26,7 +27,7 @@ namespace BrewRush
 
         internal bool BeginDrag()
         {
-            if (!isActiveAndEnabled || !IsAvailable)
+            if (!isActiveAndEnabled || !IsAvailable || IsPlacementLocked)
                 return false;
 
             returnParent = transform.parent;

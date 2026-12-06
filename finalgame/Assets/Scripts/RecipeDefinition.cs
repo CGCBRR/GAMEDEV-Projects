@@ -19,8 +19,10 @@ namespace BrewRush
 
         [SerializeField] private Ingredient[] ingredients = Array.Empty<Ingredient>();
         [SerializeField] private ItemDefinition result;
+        [SerializeField, Min(0)] private int price;
 
         public IReadOnlyList<Ingredient> Ingredients => ingredients;
         public ItemDefinition Result => result;
+        public int Price => price;
     }
 }
