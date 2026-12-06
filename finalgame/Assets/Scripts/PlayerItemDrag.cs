@@ -147,9 +147,14 @@ namespace BrewRush
 
             string instruction = "Drag to a highlighted spot  •  [Esc] Cancel";
             if (target != null)
-                instruction = target.DiscardsItems
-                    ? $"Release to discard {heldItem.Definition.DisplayName}"
-                    : $"Release to place at {target.DisplayName}";
+            {
+                if (target.IsDelivery)
+                    instruction = $"Release to serve {heldItem.Definition.DisplayName}";
+                else if (target.DiscardsItems)
+                    instruction = $"Release to discard {heldItem.Definition.DisplayName}";
+                else
+                    instruction = $"Release to place at {target.DisplayName}";
+            }
             interactor.SetDragPrompt(instruction);
         }
 

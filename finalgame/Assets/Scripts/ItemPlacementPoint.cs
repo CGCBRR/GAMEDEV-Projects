@@ -4,6 +4,12 @@ using UnityEngine;
 
 namespace BrewRush
 {
+    public interface IItemDeliveryReceiver
+    {
+        bool CanReceive(ItemDefinition item);
+        bool TryReceive(ItemDefinition item);
+    }
+
     [DisallowMultipleComponent]
     public sealed class ItemPlacementPoint : MonoBehaviour
     {
@@ -19,6 +25,7 @@ namespace BrewRush
         [SerializeField] private ItemPlacementPoint supportPoint;
         [SerializeField] private ItemDefinition requiredSupportItem;
         [SerializeField] private Collider supportedDropTrigger;
+        [SerializeField] private MonoBehaviour deliveryReceiver;
 
         private static readonly HashSet<ItemPlacementPoint> active = new();
         private DraggableItem occupant;
@@ -32,7 +39,9 @@ namespace BrewRush
         internal ItemPreparationState? ProcessingItemState => IsLocked ? processingItemState : null;
         internal Interactable InteractionOwner => interactionOwner;
         internal float DragHoverHeight => dragHoverHeight;
+        internal bool IsDelivery => Receiver != null;
         internal static IEnumerable<ItemPlacementPoint> Active => active;
+        private IItemDeliveryReceiver Receiver => deliveryReceiver != null ? deliveryReceiver as IItemDeliveryReceiver : null;
 
         public bool Accepts(ItemDefinition item)
         {
@@ -43,13 +52,22 @@ namespace BrewRush
         {
             return isActiveAndEnabled && HasSupport() && !IsLocked && item != null && item.isActiveAndEnabled &&
                    !item.IsPlacementLocked && (occupant == item || Accepts(item.Definition)) &&
-                   !transform.IsChildOf(item.transform) && (occupant == null || occupant == item);
+                   !transform.IsChildOf(item.transform) && (occupant == null || occupant == item) &&
+                   (Receiver == null || Receiver.CanReceive(item.Definition));
         }
 
         public bool TryPlace(DraggableItem item)
         {
             if (!CanPlace(item))
                 return false;
+            var receiver = Receiver;
+            if (receiver != null)
+            {
+                if (!receiver.TryReceive(item.Definition))
+                    return false;
+                item.Discard();
+                return true;
+            }
             if (discardItems)
             {
                 item.Discard();

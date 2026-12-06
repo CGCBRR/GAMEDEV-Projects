@@ -1,0 +1,184 @@
+using System;
+using UnityEngine;
+
+namespace BrewRush
+{
+    public enum CustomerState
+    {
+        Arriving,
+        Waiting,
+        Satisfied,
+        Leaving
+    }
+
+    public sealed class CustomerAgent : MonoBehaviour
+    {
+        [SerializeField, Min(.1f)] private float walkSpeed = 2.15f;
+        [SerializeField, Min(0f)] private float satisfiedDelay = .9f;
+        [SerializeField] private CustomerOrderBubble bubble;
+        [SerializeField] private Transform body;
+        [SerializeField] private Transform leftLeg;
+        [SerializeField] private Transform rightLeg;
+        [SerializeField] private Transform leftArm;
+        [SerializeField] private Transform rightArm;
+        [SerializeField] private Renderer[] jacketRenderers = Array.Empty<Renderer>();
+        [SerializeField] private Material[] jacketColors = Array.Empty<Material>();
+
+        private CustomerServicePoint stop;
+        private Camera playerCamera;
+        private Vector3 exitApproach;
+        private Vector3 exit;
+        private Vector3[] route;
+        private int waypoint;
+        private float patience;
+        private float satisfiedRemaining;
+        private float gait;
+
+        public CustomerState State { get; private set; }
+        public CustomerOrder Order { get; private set; }
+        public float PatienceRemaining { get; private set; }
+
+        internal void Initialize(CustomerServicePoint destination, CustomerOrder order, Camera view,
+            Vector3 entrance, Vector3 exitApproach, Vector3 exit, float patienceDuration)
+        {
+            stop = destination;
+            Order = order;
+            playerCamera = view;
+            this.exitApproach = exitApproach;
+            this.exit = exit;
+            patience = Mathf.Max(.1f, patienceDuration);
+            PatienceRemaining = patience;
+            State = CustomerState.Arriving;
+            route = new[] { entrance, stop.ApproachWaypoint.position, stop.WaitingPosition.position };
+            waypoint = 0;
+            bubble.Hide();
+            ChooseJacket();
+        }
+
+        internal bool CanReceive(ItemDefinition item) => State == CustomerState.Waiting &&
+            PatienceRemaining > 0f && Order != null && Order.CanFulfill(item);
+
+        internal bool TryReceive(ItemDefinition item)
+        {
+            if (!CanReceive(item) || !Order.TryFulfill(item))
+                return false;
+
+            bubble.RefreshCheckmarks(Order);
+            if (Order.IsComplete)
+            {
+                State = CustomerState.Satisfied;
+                satisfiedRemaining = satisfiedDelay;
+            }
+            return true;
+        }
+
+        private void Update()
+        {
+            if (stop == null)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            float deltaTime = Time.deltaTime;
+            switch (State)
+            {
+                case CustomerState.Arriving:
+                    if (FollowRoute(deltaTime))
+                    {
+                        State = CustomerState.Waiting;
+                        FacePlayer(deltaTime);
+                        bubble.Show(Order, playerCamera);
+                    }
+                    break;
+                case CustomerState.Waiting:
+                    FacePlayer(deltaTime);
+                    Animate(false, deltaTime);
+                    PatienceRemaining = Mathf.Max(0f, PatienceRemaining - deltaTime);
+                    bubble.SetPatience(PatienceRemaining / patience);
+                    if (PatienceRemaining <= 0f)
+                        BeginLeaving();
+                    break;
+                case CustomerState.Satisfied:
+                    FacePlayer(deltaTime);
+                    Animate(false, deltaTime);
+                    satisfiedRemaining -= deltaTime;
+                    if (satisfiedRemaining <= 0f)
+                        BeginLeaving();
+                    break;
+                case CustomerState.Leaving:
+                    if (FollowRoute(deltaTime))
+                    {
+                        ReleaseStop();
+                        Destroy(gameObject);
+                    }
+                    break;
+            }
+        }
+
+        private void BeginLeaving()
+        {
+            bubble.Hide();
+            State = CustomerState.Leaving;
+            route = new[] { stop.ApproachWaypoint.position, exitApproach, exit };
+            waypoint = 0;
+        }
+
+        private bool FollowRoute(float deltaTime)
+        {
+            Vector3 target = route[waypoint];
+            TurnTowards(target - transform.position, deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, target, walkSpeed * deltaTime);
+            Animate(true, deltaTime);
+            if ((transform.position - target).sqrMagnitude <= .0001f)
+                waypoint++;
+            return waypoint >= route.Length;
+        }
+
+        private void FacePlayer(float deltaTime)
+        {
+            if (playerCamera != null)
+                TurnTowards(playerCamera.transform.position - transform.position, deltaTime);
+        }
+
+        private void TurnTowards(Vector3 direction, float deltaTime)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude > .0001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), 540f * deltaTime);
+        }
+
+        private void Animate(bool walking, float deltaTime)
+        {
+            gait += deltaTime * (walking ? 11f : 2.6f);
+            float step = walking ? Mathf.Sin(gait) : 0f;
+            leftLeg.localRotation = Quaternion.Euler(step * 25f, 0f, 0f);
+            rightLeg.localRotation = Quaternion.Euler(-step * 25f, 0f, 0f);
+            leftArm.localRotation = Quaternion.Euler(-step * 17f, 0f, 0f);
+            rightArm.localRotation = Quaternion.Euler(step * 17f, 0f, 0f);
+            body.localPosition = Vector3.up * (walking ? Mathf.Abs(step) * .028f : Mathf.Sin(gait) * .009f);
+        }
+
+        private void ChooseJacket()
+        {
+            if (jacketColors.Length == 0)
+                return;
+            Material color = jacketColors[UnityEngine.Random.Range(0, jacketColors.Length)];
+            foreach (var renderer in jacketRenderers)
+                renderer.sharedMaterial = color;
+        }
+
+        private void OnDisable()
+        {
+            if (bubble != null)
+                bubble.Hide();
+            ReleaseStop();
+        }
+
+        private void ReleaseStop()
+        {
+            if (stop != null)
+                stop.Release(this);
+            stop = null;
+        }
+    }
+}
