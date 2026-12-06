@@ -12,6 +12,7 @@ namespace BrewRush
         [SerializeField] private Camera viewCamera;
         [SerializeField] private TMP_Text prompt;
         [SerializeField, Min(0.1f)] private float interactionDistance = 2.5f;
+        [SerializeField, Min(0.1f)] private float customerInteractionDistance = 4.5f;
 
         private FirstPersonController controller;
         private InputAction interactAction;
@@ -57,7 +58,7 @@ namespace BrewRush
 
         private void Tick(bool pressed, bool held, float deltaTime)
         {
-            Interactable next = FindTarget(AimRay);
+            Interactable next = FindInteractionTarget(AimRay);
             if (next is DraggableItem item && item.Placement != null && IsAvailable(item.Placement.InteractionOwner))
                 next = item.Placement.InteractionOwner;
             SetTarget(next);
@@ -94,6 +95,22 @@ namespace BrewRush
         {
             if (!Physics.Raycast(ray, out RaycastHit hit, interactionDistance,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return null;
+            var interactable = hit.collider.GetComponentInParent<Interactable>();
+            return IsAvailable(interactable) ? interactable : null;
+        }
+
+        private Interactable FindInteractionTarget(Ray ray)
+        {
+            if (!Physics.Raycast(ray, out RaycastHit hit, Mathf.Max(interactionDistance, customerInteractionDistance),
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return null;
+            if (hit.distance <= customerInteractionDistance && hit.collider.GetComponentInParent<CustomerAgent>() is CustomerAgent customer)
+            {
+                var service = customer.ServicePoint;
+                return service != null && service.Customer == customer && service.CanServeOrder ? service : null;
+            }
+            if (hit.distance > interactionDistance)
                 return null;
             var interactable = hit.collider.GetComponentInParent<Interactable>();
             return IsAvailable(interactable) ? interactable : null;

@@ -7,6 +7,7 @@ namespace BrewRush
         private readonly ItemDefinition[] items;
         private readonly bool[] delivered;
         private int deliveredCount;
+        private bool resolved;
 
         public int Count => items.Length;
         public bool IsComplete => deliveredCount == Count;
@@ -32,9 +33,17 @@ namespace BrewRush
             return true;
         }
 
+        internal bool TryResolve(bool served)
+        {
+            if (resolved || served != IsComplete)
+                return false;
+            resolved = true;
+            return true;
+        }
+
         private int FindPendingItem(ItemDefinition item)
         {
-            if (item == null)
+            if (resolved || item == null)
                 return -1;
             for (int i = 0; i < Count; i++)
             {

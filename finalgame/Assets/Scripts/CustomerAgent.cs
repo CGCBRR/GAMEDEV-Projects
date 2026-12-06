@@ -37,6 +37,8 @@ namespace BrewRush
         public CustomerState State { get; private set; }
         public CustomerOrder Order { get; private set; }
         public float PatienceRemaining { get; private set; }
+        public float PatienceFraction => patience > 0f ? Mathf.Clamp01(PatienceRemaining / patience) : 0f;
+        internal CustomerServicePoint ServicePoint => stop;
 
         internal void Initialize(CustomerServicePoint destination, CustomerOrder order, Camera view,
             Vector3 entrance, Vector3 exitApproach, Vector3 exit, float patienceDuration)
@@ -94,9 +96,12 @@ namespace BrewRush
                     FacePlayer(deltaTime);
                     Animate(false, deltaTime);
                     PatienceRemaining = Mathf.Max(0f, PatienceRemaining - deltaTime);
-                    bubble.SetPatience(PatienceRemaining / patience);
+                    bubble.SetPatience(PatienceFraction);
                     if (PatienceRemaining <= 0f)
+                    {
                         BeginLeaving();
+                        stop.RecordTimeout(this);
+                    }
                     break;
                 case CustomerState.Satisfied:
                     FacePlayer(deltaTime);

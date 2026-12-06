@@ -1711,6 +1711,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1333095673855971}
   - component: {fileID: 5496682444666820064}
+  - component: {fileID: 3470414792456734314}
   m_Layer: 0
   m_Name: Customer
   m_TagString: Untagged
@@ -1766,6 +1767,29 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 236616ac1b9fbe4429c7049fc95d3155, type: 2}
   - {fileID: 2100000, guid: 634ff7998f6191440834820d00c34115, type: 2}
   - {fileID: 2100000, guid: 90871c9df3845ad45ae9ac892ccbd3df, type: 2}
+--- !u!136 &3470414792456734314
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4151863072810296301}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.255
+  m_Height: 1.89
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.965, z: 0}
 --- !u!1 &4371013099097255467
 GameObject:
   m_ObjectHideFlags: 0

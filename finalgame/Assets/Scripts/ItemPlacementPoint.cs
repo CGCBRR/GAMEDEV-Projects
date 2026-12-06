@@ -4,17 +4,12 @@ using UnityEngine;
 
 namespace BrewRush
 {
-    public interface IItemDeliveryReceiver
-    {
-        bool CanReceive(ItemDefinition item);
-        bool TryReceive(ItemDefinition item);
-    }
-
     [DisallowMultipleComponent]
     public sealed class ItemPlacementPoint : MonoBehaviour
     {
         [SerializeField] private string displayName;
         [SerializeField] private ItemDefinition[] acceptedItems = Array.Empty<ItemDefinition>();
+        [SerializeField] private bool allowAnyItem;
         [SerializeField] private bool discardItems;
         [SerializeField] private Renderer indicator;
         [SerializeField] private Material idleMaterial;
@@ -25,7 +20,7 @@ namespace BrewRush
         [SerializeField] private ItemPlacementPoint supportPoint;
         [SerializeField] private ItemDefinition requiredSupportItem;
         [SerializeField] private Collider supportedDropTrigger;
-        [SerializeField] private MonoBehaviour deliveryReceiver;
+        [SerializeField] private Collider placementGate;
 
         private static readonly HashSet<ItemPlacementPoint> active = new();
         private DraggableItem occupant;
@@ -39,35 +34,25 @@ namespace BrewRush
         internal ItemPreparationState? ProcessingItemState => IsLocked ? processingItemState : null;
         internal Interactable InteractionOwner => interactionOwner;
         internal float DragHoverHeight => dragHoverHeight;
-        internal bool IsDelivery => Receiver != null;
         internal static IEnumerable<ItemPlacementPoint> Active => active;
-        private IItemDeliveryReceiver Receiver => deliveryReceiver != null ? deliveryReceiver as IItemDeliveryReceiver : null;
 
         public bool Accepts(ItemDefinition item)
         {
-            return item != null && (discardItems || Array.IndexOf(acceptedItems, item) >= 0);
+            return item != null && (allowAnyItem || discardItems || Array.IndexOf(acceptedItems, item) >= 0);
         }
 
         public bool CanPlace(DraggableItem item)
         {
-            return isActiveAndEnabled && HasSupport() && !IsLocked && item != null && item.isActiveAndEnabled &&
+            return isActiveAndEnabled && (placementGate == null || placementGate.enabled) &&
+                   HasSupport() && !IsLocked && item != null && item.isActiveAndEnabled &&
                    !item.IsPlacementLocked && (occupant == item || Accepts(item.Definition)) &&
-                   !transform.IsChildOf(item.transform) && (occupant == null || occupant == item) &&
-                   (Receiver == null || Receiver.CanReceive(item.Definition));
+                   !transform.IsChildOf(item.transform) && (occupant == null || occupant == item);
         }
 
         public bool TryPlace(DraggableItem item)
         {
             if (!CanPlace(item))
                 return false;
-            var receiver = Receiver;
-            if (receiver != null)
-            {
-                if (!receiver.TryReceive(item.Definition))
-                    return false;
-                item.Discard();
-                return true;
-            }
             if (discardItems)
             {
                 item.Discard();
