@@ -6,7 +6,7 @@ namespace BrewRush
     internal enum FeedbackSound
     {
         Grind, Brew, Milk, Water, Stir, Heat, Bell, Warning, Pickup, Place,
-        Arrival, Incorrect, Payment, Hover, Click, Countryside
+        Arrival, Incorrect, Payment, Hover, Click, Countryside, BeansPour
     }
 
     internal enum FeedbackParticles { Grounds, Steam, Pour, HotFood, Smoke, Served, Snap }
@@ -18,6 +18,12 @@ namespace BrewRush
         private AudioSource gameplay;
         private AudioSource menu;
         private AudioSource ambient;
+        private bool ambienceRequested;
+        private float ambienceEnvelope;
+        private float nextHoverTime;
+        private AudioClip[] birdCalls;
+        private float untilBirdCall;
+        private int nextBirdCall;
         private Material particles;
         private Texture2D particleTexture;
 
@@ -49,6 +55,12 @@ namespace BrewRush
             if (clip == null)
                 return;
             var host = Current;
+            if (sound == FeedbackSound.Hover)
+            {
+                if (Time.unscaledTime < host.nextHoverTime)
+                    return;
+                host.nextHoverTime = Time.unscaledTime + .12f;
+            }
             var source = ui ? host.menu : host.gameplay;
             source.PlayOneShot(clip, level * GameSettings.EffectsVolume);
         }
@@ -71,11 +83,25 @@ namespace BrewRush
         internal static void StartAmbience()
         {
             var host = Current;
+            host.ambienceRequested = true;
             if (host.ambient == null)
             {
-                host.ambient = MakeSource(host.gameObject);
+                var ambienceObject = new GameObject("Park Ambience");
+                ambienceObject.transform.SetParent(host.transform, false);
+                host.ambient = MakeSource(ambienceObject);
+                var filter = ambienceObject.AddComponent<AudioLowPassFilter>();
+                filter.cutoffFrequency = 3600f;
                 host.ambient.loop = true;
-                host.ambient.clip = Clip(FeedbackSound.Countryside);
+                host.ambient.volume = 0f;
+                host.ambient.clip = Resources.Load<AudioClip>("BrewRushAudio/Park Bed");
+                if (host.ambient.clip == null)
+                    host.ambient.clip = Clip(FeedbackSound.Countryside);
+                host.birdCalls = new[]
+                {
+                    Resources.Load<AudioClip>("BrewRushAudio/Distant Birds 1"),
+                    Resources.Load<AudioClip>("BrewRushAudio/Distant Birds 2")
+                };
+                host.untilBirdCall = Random.Range(24f, 42f);
             }
             if (host.ambient.clip != null && !host.ambient.isPlaying)
                 host.ambient.Play();
@@ -83,14 +109,26 @@ namespace BrewRush
 
         internal static void StopAmbience()
         {
-            if (instance != null && instance.ambient != null)
-                instance.ambient.Stop();
+            if (instance != null)
+                instance.ambienceRequested = false;
         }
 
         private void Update()
         {
-            if (ambient != null)
-                ambient.volume = .38f * GameSettings.EffectsVolume;
+            if (ambient == null)
+                return;
+            ambienceEnvelope = Mathf.MoveTowards(ambienceEnvelope, ambienceRequested ? 1f : 0f, Time.deltaTime / 3f);
+            ambient.volume = .17f * GameSettings.EffectsVolume * ambienceEnvelope;
+            if (!ambienceRequested && ambienceEnvelope == 0f && ambient.isPlaying)
+                ambient.Stop();
+            if (!ambienceRequested || !ambient.isPlaying || (untilBirdCall -= Time.deltaTime) > 0f)
+                return;
+
+            AudioClip call = birdCalls[nextBirdCall];
+            nextBirdCall = (nextBirdCall + 1) % birdCalls.Length;
+            if (call != null)
+                ambient.PlayOneShot(call, .36f);
+            untilBirdCall = Random.Range(33f, 62f);
         }
 
         internal static ParticleSystem Emit(FeedbackParticles effect, Vector3 position, Transform parent = null, bool loop = false)

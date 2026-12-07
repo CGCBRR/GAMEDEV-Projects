@@ -32,11 +32,13 @@ namespace BrewRush
 
         internal void Show(PreparationState state, float progress)
         {
+            bool changedState = previousProgressState != state;
+            previousProgressState = state;
             SetVisible(progressBar, state != PreparationState.Idle);
             if (barFill != null)
             {
                 barFill.localScale = new Vector3(progress, 1f, 1f);
-                if (progressProperties == null || previousProgressState != state)
+                if (progressProperties == null || changedState)
                 {
                     progressRenderer ??= barFill.GetComponentInChildren<Renderer>(true);
                     if (progressRenderer != null)
@@ -48,7 +50,6 @@ namespace BrewRush
                             : new Color32(171, 212, 149, 255));
                         progressRenderer.SetPropertyBlock(progressProperties);
                     }
-                    previousProgressState = state;
                 }
             }
 
@@ -58,6 +59,12 @@ namespace BrewRush
             if (!processing)
             {
                 StopParticles();
+                if (changedState && state == PreparationState.Completed && cue == StationCue.Espresso &&
+                    liquidSurface != null)
+                {
+                    Vector3 surface = liquidSurface.parent.TransformPoint(0f, finalFillHeight, 0f);
+                    BrewFeedback.Emit(FeedbackParticles.Steam, surface + Vector3.up * .035f);
+                }
                 return;
             }
 
@@ -78,6 +85,12 @@ namespace BrewRush
                 liquidSurface.localPosition = new Vector3(0f, liquidHeight, 0f);
                 float diameter = Mathf.Lerp(.093f, .122f, Mathf.InverseLerp(.014f, .172f, liquidHeight));
                 liquidSurface.localScale = new Vector3(diameter, .0025f, diameter);
+                if (cue == StationCue.Mixing)
+                {
+                    float wave = Mathf.Sin(progress * Mathf.PI) * 3f;
+                    float swirl = progress * turns * Mathf.PI * 2f;
+                    liquidSurface.localRotation = Quaternion.Euler(wave * Mathf.Sin(swirl), 0f, wave * Mathf.Cos(swirl));
+                }
             }
             if (liquidRenderer != null)
             {

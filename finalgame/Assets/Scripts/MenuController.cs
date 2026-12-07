@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -13,6 +14,9 @@ namespace BrewRush
     public sealed class MenuController : MonoBehaviour
     {
         private enum Page { Hidden, Main, HowToPlay, Pause, Settings, Confirm, Results }
+        private const float MusicLevel = .18f;
+        private const float MusicFadeIn = 1.8f;
+        private const float MusicFadeOut = .6f;
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private AudioClip musicClip;
         [SerializeField] private ItemDefinition[] recipeProducts;
@@ -20,6 +24,7 @@ namespace BrewRush
         private static bool restartOnLoad;
         private GameManager game;
         private AudioSource music;
+        private float musicEnvelope;
         private MenuView view;
         private Page page;
         private Page returnPage;
@@ -35,7 +40,9 @@ namespace BrewRush
             music.ignoreListenerPause = true;
             music.loop = true;
             music.spatialBlend = 0;
-            music.clip = musicClip;
+            music.clip = Resources.Load<AudioClip>("BrewRushAudio/Jazz Brunch");
+            if (music.clip == null)
+                music.clip = musicClip;
             SetMusicVolume();
             if (music.clip != null)
                 music.Play();
@@ -61,6 +68,9 @@ namespace BrewRush
 
         private void Update()
         {
+            float fadeDuration = loading ? MusicFadeOut : MusicFadeIn;
+            musicEnvelope = Mathf.MoveTowards(musicEnvelope, loading ? 0f : 1f, Time.unscaledDeltaTime / fadeDuration);
+            SetMusicVolume();
             if (loading || Keyboard.current?.escapeKey.wasPressedThisFrame != true)
                 return;
             switch (page)
@@ -192,12 +202,28 @@ namespace BrewRush
 
         private void Load(string scene, bool restart = false)
         {
+            BeginTransition(() =>
+            {
+                restartOnLoad = restart;
+                SceneManager.LoadScene(scene);
+            });
+        }
+
+        private void BeginTransition(Action complete)
+        {
             if (loading)
                 return;
+
             loading = true;
-            restartOnLoad = restart;
             GameSettings.Save();
-            SceneManager.LoadScene(scene);
+            StartCoroutine(FinishTransition(complete));
+        }
+
+        private IEnumerator FinishTransition(Action complete)
+        {
+            while (music.clip != null && music.volume > 0f)
+                yield return null;
+            complete();
         }
 
         internal static bool ConsumeRestart()
@@ -207,22 +233,30 @@ namespace BrewRush
             return value;
         }
 
-        private void SetMusicVolume() => music.volume = GameSettings.Music * .26f;
+        private void SetMusicVolume()
+        {
+            float loopEnvelope = 1f;
+            if (music.clip != null)
+            {
+                float time = music.time;
+                loopEnvelope = Mathf.Clamp01(Mathf.Min(time / .45f, (music.clip.length - time) / 1.2f));
+            }
+            music.volume = GameSettings.Music * MusicLevel * musicEnvelope * loopEnvelope;
+        }
         private static void UnlockCursor()
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
 
-        private static void Exit()
+        private void Exit() => BeginTransition(() =>
         {
-            GameSettings.Save();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
             Application.Quit();
 #endif
-        }
+        });
 
         private void OnApplicationQuit() => GameSettings.Save();
         private void OnDestroy()

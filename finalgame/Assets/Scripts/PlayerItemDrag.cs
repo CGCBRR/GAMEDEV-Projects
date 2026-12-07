@@ -8,7 +8,10 @@ namespace BrewRush
     [RequireComponent(typeof(FirstPersonController), typeof(PlayerInteractor))]
     public sealed class PlayerItemDrag : MonoBehaviour
     {
-        private const float HoverHeight = 0.16f;
+        private const float MinimumHoldDistance = .60f;
+        private const float MaximumHoldDistance = .95f;
+        private const float HoldBelowAim = .14f;
+        private const float FollowSpeed = 24f;
         private const float Skin = 0.004f;
         private const float SnapTolerance = 0.018f;
 
@@ -17,7 +20,6 @@ namespace BrewRush
         private DraggableItem heldItem;
         private Mouse dragMouse;
         private float dragDepth;
-        private Vector3 grabOffset;
 
         private void Awake()
         {
@@ -35,7 +37,7 @@ namespace BrewRush
                 return;
             }
 
-            if (heldItem == null || !heldItem.isActiveAndEnabled || !controller.isActiveAndEnabled ||
+            if (heldItem == null || !heldItem.isActiveAndEnabled || !controller.HasControl ||
                 !interactor.isActiveAndEnabled || !dragMouse.added || !Application.isFocused ||
                 Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
@@ -43,11 +45,7 @@ namespace BrewRush
                 return;
             }
 
-            Vector2 cursor = dragMouse.position.ReadValue();
-            bool cursorInView = interactor.ViewCamera.pixelRect.Contains(cursor);
-            var pointer = interactor.ViewCamera.ScreenPointToRay(cursor);
-            pointer.origin = interactor.ViewCamera.transform.position;
-            ItemPlacementPoint target = cursorInView ? MoveWithPointer(pointer) : null;
+            ItemPlacementPoint target = FollowAim(interactor.AimRay);
             if (dragMouse.leftButton.wasReleasedThisFrame || !dragMouse.leftButton.isPressed)
                 Finish(target);
             else
@@ -74,33 +72,37 @@ namespace BrewRush
 
             heldItem = item;
             dragMouse = mouse;
-            dragDepth = Mathf.Clamp(Vector3.Dot(item.transform.position - aim.origin, aim.direction),
-                0.2f, interactor.Range);
-            grabOffset = item.transform.position - aim.GetPoint(dragDepth);
-            controller.SetDragging(true);
+            Vector3 bodyCenter = item.transform.TransformPoint(item.Body.center);
+            dragDepth = Mathf.Clamp(Vector3.Dot(bodyCenter - aim.origin, aim.direction),
+                MinimumHoldDistance, MaximumHoldDistance);
             BrewFeedback.Play(FeedbackSound.Pickup, .72f);
-            mouse.WarpCursorPosition(interactor.ViewCamera.pixelRect.center);
-            PreviewTargets(null);
+            PreviewTargets(FollowAim(aim));
         }
 
-        private ItemPlacementPoint MoveWithPointer(Ray pointer)
+        private ItemPlacementPoint FollowAim(Ray aim)
         {
-            float depth = dragDepth;
-            if (Physics.Raycast(pointer, out RaycastHit hit, interactor.Range, Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore))
-                depth = Mathf.Min(depth, Mathf.Max(0.16f, hit.distance - HalfExtents(heldItem).magnitude));
+            Transform body = heldItem.transform;
+            float blend = 1f - Mathf.Exp(-FollowSpeed * Time.deltaTime);
 
-            if (Physics.Raycast(pointer, out hit, interactor.Range, Physics.DefaultRaycastLayers,
+            if (Physics.Raycast(aim, out RaycastHit hit, interactor.Range, Physics.DefaultRaycastLayers,
                     QueryTriggerInteraction.Collide) &&
                 hit.collider.TryGetComponent(out ItemPlacementPoint point) && point.CanPlace(heldItem) &&
                 FitsAt(heldItem, point.transform.position, point.transform.rotation))
             {
                 Vector3 hover = point.transform.position + Vector3.up * point.DragHoverHeight;
-                MoveSafely(heldItem, hover);
-                if (Vector3.Distance(heldItem.transform.position, hover) <= SnapTolerance)
-                    return point;
+                if (Vector3.Distance(body.position, hover) > SnapTolerance)
+                    MoveSafely(heldItem, Vector3.Lerp(body.position, hover, blend));
+                return point;
             }
-            MoveSafely(heldItem, pointer.GetPoint(depth) + grabOffset + Vector3.up * HoverHeight);
+
+            float depth = dragDepth;
+            if (Physics.Raycast(aim, out hit, depth + HalfExtents(heldItem).magnitude, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore))
+                depth = Mathf.Clamp(hit.distance - HalfExtents(heldItem).magnitude, .18f, depth);
+
+            Vector3 centerOffset = body.TransformVector(heldItem.Body.center);
+            Vector3 destination = aim.GetPoint(depth) - interactor.ViewCamera.transform.up * HoldBelowAim - centerOffset;
+            MoveSafely(heldItem, Vector3.Lerp(body.position, destination, blend));
             return null;
         }
 
@@ -116,7 +118,8 @@ namespace BrewRush
                     item.EndDrag(placed);
                 if (placed && !target.DiscardsItems)
                 {
-                    BrewFeedback.Play(FeedbackSound.Place, .70f);
+                    bool addedBeans = item.Definition.Id == "coffee-beans" && target.InteractionOwner is PreparationStation;
+                    BrewFeedback.Play(addedBeans ? FeedbackSound.BeansPour : FeedbackSound.Place, .70f);
                     BrewFeedback.Emit(FeedbackParticles.Snap, target.transform.position + Vector3.up * .028f);
                 }
                 Physics.SyncTransforms();
@@ -125,8 +128,6 @@ namespace BrewRush
                 point.SetPreview(false, false);
             if (interactor != null)
                 interactor.SetDragPrompt(null);
-            if (controller != null)
-                controller.SetDragging(false);
         }
 
         internal static bool TryDrop(DraggableItem item, ItemPlacementPoint target)
@@ -151,7 +152,7 @@ namespace BrewRush
                 point.SetPreview(available, point == target);
             }
 
-            string instruction = "Drag to a highlighted spot  •  [Esc] Cancel";
+            string instruction = "Aim at a highlighted spot and release [LMB]";
             if (target != null)
             {
                 if (target.DiscardsItems)

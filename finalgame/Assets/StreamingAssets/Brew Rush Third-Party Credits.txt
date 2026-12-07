@@ -1,0 +1,24 @@
+Jazz Brunch by Kevin MacLeod (incompetech.com)
+Source https://commons.wikimedia.org/wiki/File:Jazz_Brunch_(ISRC_USUAN1700074).mp3
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+The recording is unmodified. Brew Rush applies playback volume fades.
+
+Park ambiences by Thimras (Eike Germann)
+https://opengameart.org/content/park-ambiences
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Wind and river mixed into a loop. Bird calls excerpted and level-matched.
+
+Nature Kit, Furniture Kit, Food Kit, and City Kit (Commercial) by Kenney
+https://kenney.nl/assets/nature-kit
+https://kenney.nl/assets/furniture-kit
+https://kenney.nl/assets/food-kit
+https://kenney.nl/assets/city-kit-commercial
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Selected models were resized and recolored. Skyline meshes were converted from GLB to OBJ.
+
+Pouring coffee beans by Focus on Fun Games Company
+https://opengameart.org/content/pouring-coffee-beans
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Excerpted from the noise-reduced version, mixed to mono, faded, and level-matched.
