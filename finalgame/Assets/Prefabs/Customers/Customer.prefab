@@ -1756,6 +1756,7 @@ MonoBehaviour:
   satisfiedDelay: 0.9
   bubble: {fileID: 5799085493127755919}
   body: {fileID: 1743896776689222867}
+  head: {fileID: 8096619677220499826}
   leftLeg: {fileID: 4276182584444071985}
   rightLeg: {fileID: 891477708695727061}
   leftArm: {fileID: 1894132195956575756}

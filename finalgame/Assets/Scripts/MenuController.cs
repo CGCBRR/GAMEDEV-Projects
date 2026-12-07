@@ -30,6 +30,7 @@ namespace BrewRush
             GameSettings.Apply();
             music = gameObject.AddComponent<AudioSource>();
             music.playOnAwake = false;
+            music.ignoreListenerPause = true;
             music.loop = true;
             music.spatialBlend = 0;
             music.clip = musicClip;
@@ -48,6 +49,7 @@ namespace BrewRush
             }
             view = new MenuView(font, events);
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             if (game == null)
             {
                 UnlockCursor();
@@ -213,7 +215,10 @@ namespace BrewRush
         {
             view?.Dispose();
             if (game != null && game.State == GameManager.ShiftState.Paused)
+            {
                 Time.timeScale = 1f;
+                AudioListener.pause = false;
+            }
         }
     }
 }

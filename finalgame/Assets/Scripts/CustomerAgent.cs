@@ -17,6 +17,7 @@ namespace BrewRush
         [SerializeField, Min(0f)] private float satisfiedDelay = .9f;
         [SerializeField] private CustomerOrderBubble bubble;
         [SerializeField] private Transform body;
+        [SerializeField] private Transform head;
         [SerializeField] private Transform leftLeg;
         [SerializeField] private Transform rightLeg;
         [SerializeField] private Transform leftArm;
@@ -74,6 +75,7 @@ namespace BrewRush
             {
                 State = CustomerState.Satisfied;
                 satisfiedRemaining = satisfiedDelay;
+                BrewFeedback.Emit(FeedbackParticles.Served, transform.position + Vector3.up * 1.90f, transform);
             }
             return true;
         }
@@ -96,6 +98,7 @@ namespace BrewRush
                         State = CustomerState.Waiting;
                         FacePlayer(deltaTime);
                         bubble.Show(Order, playerCamera);
+                        BrewFeedback.Play(FeedbackSound.Arrival, .57f);
                     }
                     break;
                 case CustomerState.Waiting:
@@ -112,6 +115,7 @@ namespace BrewRush
                 case CustomerState.Satisfied:
                     FacePlayer(deltaTime);
                     Animate(false, deltaTime);
+                    ReactToOrder();
                     satisfiedRemaining -= deltaTime;
                     if (satisfiedRemaining <= 0f)
                         BeginLeaving();
@@ -128,10 +132,22 @@ namespace BrewRush
 
         private void BeginLeaving()
         {
+            if (head != null)
+                head.localRotation = Quaternion.identity;
             bubble.Hide();
             State = CustomerState.Leaving;
             route = new[] { stop.ApproachWaypoint.position, exitApproach, exit };
             waypoint = 0;
+        }
+
+        private void ReactToOrder()
+        {
+            float elapsed = 1f - Mathf.Clamp01(satisfiedRemaining / Mathf.Max(.05f, satisfiedDelay));
+            float gesture = Mathf.Sin(elapsed * Mathf.PI);
+            if (head != null)
+                head.localRotation = Quaternion.Euler(Mathf.Sin(elapsed * Mathf.PI * 3f) * gesture * 12f, 0f, -gesture * 7f);
+            rightArm.localRotation = Quaternion.Euler(-26f * gesture, 0f, 12f * gesture);
+            body.localPosition += Vector3.up * (.043f * gesture);
         }
 
         private bool FollowRoute(float deltaTime)

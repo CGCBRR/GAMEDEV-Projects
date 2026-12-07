@@ -68,6 +68,14 @@ namespace BrewRush
                 timedFood = food;
                 readyElapsed = 0f;
                 warningShown = false;
+                if (food != null)
+                {
+                    bool burnt = food.PreparationState == ItemPreparationState.Burnt;
+                    BrewFeedback.Emit(burnt ? FeedbackParticles.Smoke : FeedbackParticles.HotFood,
+                        food.transform.position + Vector3.up * .09f, food.transform);
+                    if (!burnt)
+                        BrewFeedback.Play(FeedbackSound.Bell, .73f);
+                }
             }
             else if (food != null && food.PreparationState == ItemPreparationState.Ready && !food.IsDragging)
                 TickBurnTimer(food, Time.deltaTime);
@@ -84,6 +92,7 @@ namespace BrewRush
             if (!warningShown && IsCloseToBurning)
             {
                 warningShown = true;
+                BrewFeedback.Play(FeedbackSound.Warning, .68f);
                 Feedback?.ShowNotice(food.Definition.Id == "heated-bread" ? "Bread is burning!" : "Croissant is burning!");
             }
             if (readyElapsed < burnDelay)

@@ -67,6 +67,7 @@ namespace BrewRush
             }
             if (audioSource != null && successSound != null)
                 audioSource.PlayOneShot(successSound, GameSettings.EffectsVolume);
+            BrewFeedback.Play(FeedbackSound.Payment, .66f);
         }
 
         internal void RecordLostCustomer(CustomerOrder order, bool announce = true)
@@ -84,6 +85,7 @@ namespace BrewRush
             if (!AcceptingOrders)
                 return;
             IncorrectServingAttempts++;
+            BrewFeedback.Play(FeedbackSound.Incorrect, .62f);
             RefreshHud();
             if (hud != null)
                 hud.ShowNotice("Incorrect order.", true);

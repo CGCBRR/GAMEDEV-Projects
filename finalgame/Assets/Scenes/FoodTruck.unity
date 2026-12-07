@@ -1251,6 +1251,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215095c7c767728408a503d96366d790, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.PreparationStationView
+  cue: 2
   progressBar: {fileID: 1432771032}
   barFill: {fileID: 1051588053}
   effects: {fileID: 474442880}
@@ -7508,6 +7509,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215095c7c767728408a503d96366d790, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.PreparationStationView
+  cue: 6
   progressBar: {fileID: 647245078}
   barFill: {fileID: 1878489082}
   effects: {fileID: 1458161568}
@@ -7925,6 +7927,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215095c7c767728408a503d96366d790, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.PreparationStationView
+  cue: 4
   progressBar: {fileID: 1113880545}
   barFill: {fileID: 1866518557}
   effects: {fileID: 1806663585}
@@ -18233,6 +18236,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215095c7c767728408a503d96366d790, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.PreparationStationView
+  cue: 3
   progressBar: {fileID: 136596983}
   barFill: {fileID: 629175291}
   effects: {fileID: 625856216}
@@ -20397,6 +20401,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215095c7c767728408a503d96366d790, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.PreparationStationView
+  cue: 1
   progressBar: {fileID: 1239926223}
   barFill: {fileID: 944555295}
   effects: {fileID: 269305227}
@@ -21469,6 +21474,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215095c7c767728408a503d96366d790, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrewRush.PreparationStationView
+  cue: 5
   progressBar: {fileID: 587257359}
   barFill: {fileID: 1634962051}
   effects: {fileID: 698775288}

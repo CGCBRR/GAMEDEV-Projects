@@ -4,6 +4,8 @@ namespace BrewRush
 {
     public sealed class PreparationStationView : MonoBehaviour
     {
+        private enum StationCue { Silent, Grinder, Espresso, Milk, Water, Mixing, Oven }
+        [SerializeField] private StationCue cue;
         [SerializeField] private GameObject progressBar;
         [SerializeField] private Transform barFill;
         [SerializeField] private GameObject effects;
@@ -22,6 +24,8 @@ namespace BrewRush
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private MaterialPropertyBlock liquidProperties;
+        private AudioSource loopSource;
+        private ParticleSystem emitter;
 
         internal void Show(PreparationState state, float progress)
         {
@@ -31,8 +35,12 @@ namespace BrewRush
 
             bool processing = state == PreparationState.Processing;
             SetVisible(effects, processing);
+            UpdateAudio(processing);
             if (!processing)
+            {
+                StopParticles();
                 return;
+            }
 
             if (rotatingPart != null)
                 rotatingPart.localRotation = Quaternion.AngleAxis(progress * turns * 360f, rotationAxis);
@@ -44,6 +52,7 @@ namespace BrewRush
 
             float fill = pitcherPivot == null ? progress : Mathf.Clamp01((progress - .14f) / .73f);
             float liquidHeight = Mathf.Lerp(initialFillHeight, finalFillHeight, fill);
+            UpdateParticles(progress, liquidHeight);
             if (liquidSurface != null)
             {
                 SetVisible(liquidSurface.gameObject, fill > .01f);
@@ -65,6 +74,80 @@ namespace BrewRush
                 stream.localPosition = new Vector3(0f, (streamStartHeight + liquidHeight) * .5f, 0f);
                 stream.localScale = new Vector3(.012f, Mathf.Max(0f, (streamStartHeight - liquidHeight) * .5f), .012f);
             }
+        }
+
+        private void UpdateAudio(bool processing)
+        {
+            if (!processing)
+            {
+                if (loopSource != null)
+                    loopSource.Stop();
+                return;
+            }
+            if (cue == StationCue.Silent)
+                return;
+
+            if (loopSource == null)
+            {
+                loopSource = BrewFeedback.MakeSource(gameObject);
+                loopSource.loop = true;
+                loopSource.spatialBlend = .55f;
+                loopSource.minDistance = .75f;
+                loopSource.maxDistance = 7f;
+                loopSource.clip = BrewFeedback.Clip(cue switch
+                {
+                    StationCue.Grinder => FeedbackSound.Grind,
+                    StationCue.Espresso => FeedbackSound.Brew,
+                    StationCue.Milk => FeedbackSound.Milk,
+                    StationCue.Water => FeedbackSound.Water,
+                    StationCue.Mixing => FeedbackSound.Stir,
+                    _ => FeedbackSound.Heat
+                });
+            }
+            loopSource.volume = .43f * GameSettings.EffectsVolume;
+            if (cue == StationCue.Milk || cue == StationCue.Water)
+            {
+                float progress = barFill != null ? barFill.localScale.x : 1f;
+                loopSource.volume *= Mathf.SmoothStep(0f, 1f, Mathf.Min(progress, 1f - progress) * 7f);
+            }
+            if (loopSource.clip != null && !loopSource.isPlaying && !AudioListener.pause)
+                loopSource.Play();
+        }
+
+        private void UpdateParticles(float progress, float liquidHeight)
+        {
+            bool pouring = cue == StationCue.Milk || cue == StationCue.Water;
+            if (cue != StationCue.Grinder && cue != StationCue.Espresso && !pouring)
+                return;
+            if ((pouring && (progress < .14f || progress >= .94f)) ||
+                (cue == StationCue.Espresso && progress < .035f))
+            {
+                StopParticles();
+                return;
+            }
+            Vector3 position = effects != null ? effects.transform.position : transform.position;
+            position += Vector3.up * (cue == StationCue.Grinder ? .10f : liquidHeight + .025f);
+            if (emitter == null)
+                emitter = BrewFeedback.Emit(pouring ? FeedbackParticles.Pour :
+                    cue == StationCue.Grinder ? FeedbackParticles.Grounds : FeedbackParticles.Steam, position, transform, true);
+            if (emitter != null)
+                emitter.transform.position = position;
+        }
+
+        private void StopParticles()
+        {
+            if (emitter == null)
+                return;
+            var main = emitter.main;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+            emitter.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            emitter = null;
+        }
+
+        private void OnDisable()
+        {
+            UpdateAudio(false);
+            StopParticles();
         }
 
         private static void SetVisible(GameObject item, bool visible)

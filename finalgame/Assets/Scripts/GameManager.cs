@@ -85,6 +85,7 @@ namespace BrewRush
             phase.text = phases[0].label;
             untilArrival = 1f;
             ledger.AcceptingOrders = true;
+            BrewFeedback.StartAmbience();
             intro.SetActive(false);
             timerPanel.SetActive(true);
             crosshair.SetActive(true);
@@ -123,6 +124,7 @@ namespace BrewRush
         {
             State = ShiftState.Results;
             ledger.AcceptingOrders = false;
+            BrewFeedback.StopAmbience();
             EnableAll(gameplayControls, false);
             EnableAll(stationsAndDispensers, false);
             queue.Close(ledger);
@@ -137,6 +139,7 @@ namespace BrewRush
                 return;
             State = ShiftState.Paused;
             Time.timeScale = 0f;
+            AudioListener.pause = true;
             ledger.AcceptingOrders = false;
             foreach (var control in gameplayControls)
             {
@@ -154,6 +157,7 @@ namespace BrewRush
                 return;
             State = ShiftState.Working;
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             ledger.AcceptingOrders = true;
             EnableAll(gameplayControls, true);
             crosshair.SetActive(true);

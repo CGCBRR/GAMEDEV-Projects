@@ -78,6 +78,7 @@ namespace BrewRush
                 0.2f, interactor.Range);
             grabOffset = item.transform.position - aim.GetPoint(dragDepth);
             controller.SetDragging(true);
+            BrewFeedback.Play(FeedbackSound.Pickup, .72f);
             mouse.WarpCursorPosition(interactor.ViewCamera.pixelRect.center);
             PreviewTargets(null);
         }
@@ -113,6 +114,11 @@ namespace BrewRush
                 bool placed = TryDrop(item, target);
                 if (item != null && item.IsDragging)
                     item.EndDrag(placed);
+                if (placed && !target.DiscardsItems)
+                {
+                    BrewFeedback.Play(FeedbackSound.Place, .70f);
+                    BrewFeedback.Emit(FeedbackParticles.Snap, target.transform.position + Vector3.up * .028f);
+                }
                 Physics.SyncTransforms();
             }
             foreach (var point in ItemPlacementPoint.Active)

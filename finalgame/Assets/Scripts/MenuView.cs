@@ -100,7 +100,15 @@ namespace BrewRush
             var text = Rect("Label", row);
             Stretch(text, Vector2.zero, Vector2.one);
             Label(text, title, 24, primary ? Color.white : Brown);
-            button.onClick.AddListener(() => onClick());
+            var hover = row.gameObject.AddComponent<EventTrigger>();
+            var pointerEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            pointerEnter.callback.AddListener(_ => BrewFeedback.Play(FeedbackSound.Hover, .40f, true));
+            hover.triggers.Add(pointerEnter);
+            button.onClick.AddListener(() =>
+            {
+                BrewFeedback.Play(FeedbackSound.Click, .63f, true);
+                onClick();
+            });
             Focus(button);
         }
 
