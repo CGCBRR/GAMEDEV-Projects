@@ -2,14 +2,13 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 namespace BrewRush
 {
     [DefaultExecutionOrder(-100)]
     public sealed class GameManager : MonoBehaviour
     {
-        public enum ShiftState { Introduction, Working, Results }
+        public enum ShiftState { Introduction, Working, Paused, Results }
 
         [Serializable]
         private sealed class Difficulty
@@ -33,12 +32,11 @@ namespace BrewRush
         [SerializeField] private Behaviour[] gameplayControls;
         [SerializeField] private Behaviour[] stationsAndDispensers;
         [SerializeField] private GameObject intro;
-        [SerializeField] private GameObject results;
         [SerializeField] private GameObject timerPanel;
         [SerializeField] private GameObject crosshair;
         [SerializeField] private TMP_Text timer;
         [SerializeField] private TMP_Text phase;
-        [SerializeField] private TMP_Text summary;
+        private MenuController menus;
 
         public ShiftState State { get; private set; }
         public float RemainingSeconds { get; private set; }
@@ -49,28 +47,30 @@ namespace BrewRush
 
         private void Awake()
         {
+            menus = GetComponent<MenuController>();
             ledger.AcceptingOrders = false;
             EnableAll(gameplayControls, false);
             EnableAll(stationsAndDispensers, false);
             crosshair.SetActive(false);
             timerPanel.SetActive(false);
             intro.SetActive(true);
-            results.SetActive(false);
+        }
+
+        private void Start()
+        {
+            if (MenuController.ConsumeRestart())
+                BeginShift();
         }
 
         private void Update()
         {
             if (State == ShiftState.Working)
                 Advance(Time.deltaTime);
-            else if (Keyboard.current?.enterKey.wasPressedThisFrame == true ||
+            else if (State == ShiftState.Introduction &&
+                    (Keyboard.current?.enterKey.wasPressedThisFrame == true ||
                      Keyboard.current?.numpadEnterKey.wasPressedThisFrame == true ||
-                     Mouse.current?.leftButton.wasPressedThisFrame == true)
-            {
-                if (State == ShiftState.Introduction)
-                    BeginShift();
-                else
-                    RestartShift();
-            }
+                     Mouse.current?.leftButton.wasPressedThisFrame == true))
+                BeginShift();
         }
 
         public void BeginShift()
@@ -128,19 +128,35 @@ namespace BrewRush
             queue.Close(ledger);
             crosshair.SetActive(false);
             phase.text = "Shift complete";
-            summary.text = $"Earnings   {ServingLedger.Money(ledger.TotalEarningsCents)}\n" +
-                           $"Tips included   {ServingLedger.Money(ledger.TotalTipsCents)}\n" +
-                           $"Orders completed   {ledger.CustomersServed}\n" +
-                           $"Customers unserved   {ledger.CustomersLost}\n" +
-                           $"Incorrect attempts   {ledger.IncorrectServingAttempts}\n" +
-                           $"Satisfaction   {ledger.SatisfactionPercentage:0.#}%";
-            results.SetActive(true);
+            menus.ShowResults(ledger);
         }
 
-        public void RestartShift()
+        internal void Pause()
         {
-            if (State == ShiftState.Results)
-                SceneManager.LoadScene(gameObject.scene.buildIndex);
+            if (State != ShiftState.Working)
+                return;
+            State = ShiftState.Paused;
+            Time.timeScale = 0f;
+            ledger.AcceptingOrders = false;
+            foreach (var control in gameplayControls)
+            {
+                if (control is PlayerInteractor interactor)
+                    interactor.HidePrompt();
+                else
+                    control.enabled = false;
+            }
+            crosshair.SetActive(false);
+        }
+
+        internal void Resume()
+        {
+            if (State != ShiftState.Paused)
+                return;
+            State = ShiftState.Working;
+            Time.timeScale = 1f;
+            ledger.AcceptingOrders = true;
+            EnableAll(gameplayControls, true);
+            crosshair.SetActive(true);
         }
 
         private void UpdateTimer()

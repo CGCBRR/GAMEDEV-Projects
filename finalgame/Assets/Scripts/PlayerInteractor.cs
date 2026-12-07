@@ -23,6 +23,7 @@ namespace BrewRush
         internal Camera ViewCamera => viewCamera;
         internal float Range => interactionDistance;
         internal Ray AimRay => new Ray(viewCamera.transform.position, viewCamera.transform.forward);
+        internal void HidePrompt() => ShowPrompt(null);
 
         private void Start()
         {
@@ -33,7 +34,7 @@ namespace BrewRush
 
         private void Update()
         {
-            if (dragPrompt != null)
+            if (Time.timeScale == 0f || dragPrompt != null)
                 return;
             if (!controller.HasControl)
             {

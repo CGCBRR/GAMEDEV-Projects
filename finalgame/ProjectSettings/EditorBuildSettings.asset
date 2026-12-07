@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 9bbb134206bd44e186586f008b9140c8
+  - enabled: 1
     path: Assets/Scenes/FoodTruck.unity
     guid: 2524cc60355f8c5419756029d47dfc20
   - enabled: 1

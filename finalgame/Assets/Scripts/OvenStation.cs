@@ -59,6 +59,8 @@ namespace BrewRush
 
         protected override void Update()
         {
+            if (Time.timeScale == 0f)
+                return;
             base.Update();
             var food = CompletedItem;
             if (food != timedFood)

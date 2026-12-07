@@ -92,6 +92,8 @@ namespace BrewRush
 
         protected virtual void Update()
         {
+            if (Time.timeScale == 0f)
+                return;
             if (State == PreparationState.Completed && !HasCompletedItem())
                 ResetStation();
             if (State == PreparationState.Processing)

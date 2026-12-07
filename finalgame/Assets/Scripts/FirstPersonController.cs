@@ -57,12 +57,7 @@ namespace BrewRush
                 return;
             }
 
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
-            {
-                wantsCursorLock = false;
-                SetCursorLock(false);
-            }
-            else if (!HasControl && Mouse.current?.leftButton.wasPressedThisFrame == true)
+            if (!HasControl && Mouse.current?.leftButton.wasPressedThisFrame == true)
             {
                 wantsCursorLock = true;
                 SetCursorLock(true);
@@ -98,9 +93,10 @@ namespace BrewRush
 
         private void Look(Vector2 delta)
         {
-            pitch = Mathf.Clamp(pitch - delta.y * mouseSensitivity, -pitchLimit, pitchLimit);
+            float sensitivity = mouseSensitivity * GameSettings.MouseSensitivity;
+            pitch = Mathf.Clamp(pitch - delta.y * sensitivity, -pitchLimit, pitchLimit);
             view.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-            transform.Rotate(0f, delta.x * mouseSensitivity, 0f, Space.Self);
+            transform.Rotate(0f, delta.x * sensitivity, 0f, Space.Self);
         }
 
         private void Move(Vector2 direction, float deltaTime)

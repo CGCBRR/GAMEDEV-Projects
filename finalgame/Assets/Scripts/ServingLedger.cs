@@ -66,7 +66,7 @@ namespace BrewRush
                 hud.ShowNotice(tip > 0 ? $"Order complete!  {Money(tip)} tip" : "Order complete!", false);
             }
             if (audioSource != null && successSound != null)
-                audioSource.PlayOneShot(successSound);
+                audioSource.PlayOneShot(successSound, GameSettings.EffectsVolume);
         }
 
         internal void RecordLostCustomer(CustomerOrder order, bool announce = true)
