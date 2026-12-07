@@ -9,16 +9,65 @@ https://opengameart.org/content/park-ambiences
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 Wind and river mixed into a loop. Bird calls excerpted and level-matched.
 
-Nature Kit, Furniture Kit, Food Kit, and City Kit (Commercial) by Kenney
+Nature Kit, Furniture Kit, Food Kit, Car Kit, and City Kit (Commercial) by Kenney
 https://kenney.nl/assets/nature-kit
 https://kenney.nl/assets/furniture-kit
 https://kenney.nl/assets/food-kit
+https://kenney.nl/assets/car-kit
 https://kenney.nl/assets/city-kit-commercial
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
-Selected models were resized and recolored. Skyline meshes were converted from GLB to OBJ.
+Selected models were resized and recolored. The skyline and chassis were converted from GLB to OBJ.
 
 Pouring coffee beans by Focus on Fun Games Company
 https://opengameart.org/content/pouring-coffee-beans
 Creative Commons Attribution 3.0 Unported
 https://creativecommons.org/licenses/by/3.0/
 Excerpted from the noise-reduced version, mixed to mono, faded, and level-matched.
+
+Casual Character and Animated Woman by Quaternius (CC0 1.0)
+https://poly.pizza/m/kZ3DmIoGip
+https://poly.pizza/m/qJ2gsTUBHL
+Idle and walk poses were baked from the source animations. Seated and riding poses were added.
+
+Bird by Quaternius (CC0 1.0)
+https://poly.pizza/m/gYYC0gYMnw
+Converted to OBJ.
+
+Tree by konta johanna (design credited to NTRTD)
+https://poly.pizza/m/bk19zLgwVAW
+Bike by Zsky
+https://poly.pizza/m/NHjJnFYYCc
+Flying seagull by Poly by Google
+https://poly.pizza/m/6Tpj_vcWP3f
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Converted to OBJ, resized and, for the tree, recolored.
+
+100 CC0 SFX by rubberduck
+https://opengameart.org/content/100-cc0-sfx
+202 More Sound Effects by OwlishMedia
+https://opengameart.org/content/202-more-sound-effects
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Selected kitchen, tableware, switch, bell, and coin recordings were trimmed and level-matched.
+
+Coffee Grinder by smijen and Espresso Machine by hugh
+https://commons.wikimedia.org/wiki/File:Coffee_grinder.ogg
+https://commons.wikimedia.org/wiki/File:Espresso_machine.ogg
+Released into the public domain by their authors through PDsounds.org. Edited for playback.
+
+Pouring Water in Mug in Sink by earthcalling
+https://commons.wikimedia.org/wiki/File:Pouring_water_in_mug_in_sink.ogg
+Released into the public domain by its author through PDsounds.org. Edited for playback as the milk-pitcher foley.
+
+Running water by Arthur
+https://opengameart.org/content/running-water
+Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+The trimmed, level-matched Water.wav recording is shared under the same license.
+
+Cafe Coffee Grinder, Water Jug, and Coffee Bean Sack by Grab3D
+https://grab3d.com/models/food/cafe-coffee-grinder/
+https://grab3d.com/models/props/water-jug/
+https://grab3d.com/models/food/coffee-bean-sack/
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Converted to OBJ and fitted to the existing station and item bounds.

@@ -28,6 +28,7 @@ namespace BrewRush
         [SerializeField] private GameObject capBrim;
         [SerializeField] private GameObject scarf;
         [SerializeField] private GameObject satchelStrap;
+        [SerializeField] private ParkFigure[] replacementFigures = Array.Empty<ParkFigure>();
 
         private CustomerServicePoint stop;
         private Camera playerCamera;
@@ -38,6 +39,7 @@ namespace BrewRush
         private float patience;
         private float satisfiedRemaining;
         private float gait;
+        private ParkFigure figure;
 
         public CustomerState State { get; private set; }
         public CustomerOrder Order { get; private set; }
@@ -176,6 +178,8 @@ namespace BrewRush
 
         private void Animate(bool walking, float deltaTime)
         {
+            if (figure != null)
+                figure.SetMoving(walking);
             gait += deltaTime * (walking ? 11f : 2.6f);
             float step = walking ? Mathf.Sin(gait) : 0f;
             leftLeg.localRotation = Quaternion.Euler(step * 25f, 0f, 0f);
@@ -187,6 +191,15 @@ namespace BrewRush
 
         private void ChooseJacket()
         {
+            if (replacementFigures.Length > 0)
+            {
+                figure = replacementFigures[UnityEngine.Random.Range(0, replacementFigures.Length)];
+                foreach (var variant in replacementFigures)
+                    if (variant != null)
+                        variant.gameObject.SetActive(variant == figure);
+                if (figure != null)
+                    return;
+            }
             if (jacketColors.Length == 0)
                 return;
             int outfit = UnityEngine.Random.Range(0, jacketColors.Length);

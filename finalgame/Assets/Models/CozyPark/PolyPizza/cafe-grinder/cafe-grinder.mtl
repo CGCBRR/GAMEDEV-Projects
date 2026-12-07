@@ -1,0 +1,8 @@
+newmtl Mat0
+Kd 1.000000 1.000000 1.000000
+map_Kd cafe-grinder-tex0.png
+newmtl Mat1
+Kd 0.723055 0.879622 0.904661
+newmtl Mat2
+Kd 1.000000 1.000000 1.000000
+map_Kd cafe-grinder-tex2.png

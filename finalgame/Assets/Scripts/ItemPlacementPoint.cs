@@ -123,8 +123,8 @@ namespace BrewRush
             bool supported = HasSupport();
             if (supportedDropTrigger != null && supportedDropTrigger.enabled != supported)
                 supportedDropTrigger.enabled = supported;
-            if (indicator != null && indicator.enabled != supported)
-                indicator.enabled = supported;
+            if (!supported && indicator != null)
+                indicator.enabled = false;
         }
 
         private static bool HasItem(DraggableItem item)
@@ -134,8 +134,12 @@ namespace BrewRush
 
         internal void SetPreview(bool available, bool targeted)
         {
+            if (indicator == null)
+                return;
+            if (requiredSupportItem != null)
+                indicator.enabled = (available || targeted) && HasSupport();
             Material material = targeted ? targetedMaterial : available ? availableMaterial : idleMaterial;
-            if (indicator != null && material != null && indicator.sharedMaterial != material)
+            if (material != null && indicator.sharedMaterial != material)
                 indicator.sharedMaterial = material;
         }
 
@@ -147,8 +151,6 @@ namespace BrewRush
             SetPreview(false, false);
             if (supportedDropTrigger != null)
                 supportedDropTrigger.enabled = false;
-            if (requiredSupportItem != null && indicator != null)
-                indicator.enabled = false;
         }
     }
 }

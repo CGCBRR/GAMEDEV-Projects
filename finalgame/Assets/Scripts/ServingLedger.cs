@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -66,8 +67,18 @@ namespace BrewRush
                 hud.ShowNotice(tip > 0 ? $"Order complete!  {Money(tip)} tip" : "Order complete!", false);
             }
             if (audioSource != null && successSound != null)
-                audioSource.PlayOneShot(successSound, GameSettings.EffectsVolume);
-            BrewFeedback.Play(FeedbackSound.Payment, .66f);
+            {
+                audioSource.PlayOneShot(successSound, .54f * GameSettings.EffectsVolume);
+                StartCoroutine(PlayPaymentAfter(successSound.length));
+            }
+            else
+                BrewFeedback.Play(FeedbackSound.Payment, .56f);
+        }
+
+        private IEnumerator PlayPaymentAfter(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            BrewFeedback.Play(FeedbackSound.Payment, .56f);
         }
 
         internal void RecordLostCustomer(CustomerOrder order, bool announce = true)

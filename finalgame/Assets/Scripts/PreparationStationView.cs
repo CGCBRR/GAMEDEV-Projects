@@ -29,8 +29,10 @@ namespace BrewRush
         private PreparationState previousProgressState;
         private AudioSource loopSource;
         private ParticleSystem emitter;
+        private Transform stirringSurface;
+        private Quaternion stirringRestRotation;
 
-        internal void Show(PreparationState state, float progress)
+        internal void Show(PreparationState state, float progress, DraggableItem activeItem = null)
         {
             bool changedState = previousProgressState != state;
             previousProgressState = state;
@@ -59,6 +61,7 @@ namespace BrewRush
             if (!processing)
             {
                 StopParticles();
+                ResetStirring();
                 if (changedState && state == PreparationState.Completed && cue == StationCue.Espresso &&
                     liquidSurface != null)
                 {
@@ -70,6 +73,8 @@ namespace BrewRush
 
             if (rotatingPart != null)
                 rotatingPart.localRotation = Quaternion.AngleAxis(progress * turns * 360f, rotationAxis);
+            if (cue == StationCue.Mixing)
+                StirLiquid(activeItem, progress);
             if (pitcherPivot != null)
             {
                 float tip = Mathf.SmoothStep(0f, 1f, Mathf.Min(progress, 1f - progress) * 6f);
@@ -85,12 +90,6 @@ namespace BrewRush
                 liquidSurface.localPosition = new Vector3(0f, liquidHeight, 0f);
                 float diameter = Mathf.Lerp(.093f, .122f, Mathf.InverseLerp(.014f, .172f, liquidHeight));
                 liquidSurface.localScale = new Vector3(diameter, .0025f, diameter);
-                if (cue == StationCue.Mixing)
-                {
-                    float wave = Mathf.Sin(progress * Mathf.PI) * 3f;
-                    float swirl = progress * turns * Mathf.PI * 2f;
-                    liquidSurface.localRotation = Quaternion.Euler(wave * Mathf.Sin(swirl), 0f, wave * Mathf.Cos(swirl));
-                }
             }
             if (liquidRenderer != null)
             {
@@ -108,6 +107,29 @@ namespace BrewRush
             }
         }
 
+        private void StirLiquid(DraggableItem activeItem, float progress)
+        {
+            Transform surface = activeItem != null ? activeItem.LiquidSurface : null;
+            if (surface == null)
+                return;
+            if (stirringSurface != surface)
+            {
+                ResetStirring();
+                stirringSurface = surface;
+                stirringRestRotation = surface.localRotation;
+            }
+            float wave = Mathf.Sin(progress * Mathf.PI) * 3f;
+            float swirl = progress * turns * (2f * Mathf.PI);
+            surface.localRotation = stirringRestRotation * Quaternion.Euler(wave * Mathf.Sin(swirl), 0f, wave * Mathf.Cos(swirl));
+        }
+
+        private void ResetStirring()
+        {
+            if (stirringSurface != null)
+                stirringSurface.localRotation = stirringRestRotation;
+            stirringSurface = null;
+        }
+
         private void UpdateAudio(bool processing)
         {
             if (!processing)
@@ -123,7 +145,7 @@ namespace BrewRush
             {
                 loopSource = BrewFeedback.MakeSource(gameObject);
                 loopSource.loop = true;
-                loopSource.spatialBlend = .55f;
+                loopSource.spatialBlend = .82f;
                 loopSource.minDistance = .75f;
                 loopSource.maxDistance = 7f;
                 loopSource.clip = BrewFeedback.Clip(cue switch
@@ -136,11 +158,12 @@ namespace BrewRush
                     _ => FeedbackSound.Heat
                 });
             }
-            loopSource.volume = .43f * GameSettings.EffectsVolume;
+            loopSource.volume = .34f * GameSettings.EffectsVolume;
             if (cue == StationCue.Milk || cue == StationCue.Water)
             {
                 float progress = barFill != null ? barFill.localScale.x : 1f;
-                loopSource.volume *= Mathf.SmoothStep(0f, 1f, Mathf.Min(progress, 1f - progress) * 7f);
+                float pour = Mathf.InverseLerp(.14f, .94f, progress);
+                loopSource.volume *= Mathf.SmoothStep(0f, 1f, Mathf.Min(pour, 1f - pour) * 7f);
             }
             if (loopSource.clip != null && !loopSource.isPlaying && !AudioListener.pause)
                 loopSource.Play();
@@ -149,7 +172,7 @@ namespace BrewRush
         private void UpdateParticles(float progress, float liquidHeight)
         {
             bool pouring = cue == StationCue.Milk || cue == StationCue.Water;
-            if (cue != StationCue.Grinder && cue != StationCue.Espresso && !pouring)
+            if (cue != StationCue.Grinder && cue != StationCue.Espresso && cue != StationCue.Oven && !pouring)
                 return;
             if ((pouring && (progress < .14f || progress >= .94f)) ||
                 (cue == StationCue.Espresso && progress < .035f))
@@ -160,8 +183,17 @@ namespace BrewRush
             Vector3 position = effects != null ? effects.transform.position : transform.position;
             position += Vector3.up * (cue == StationCue.Grinder ? .10f : liquidHeight + .025f);
             if (emitter == null)
-                emitter = BrewFeedback.Emit(pouring ? FeedbackParticles.Pour :
-                    cue == StationCue.Grinder ? FeedbackParticles.Grounds : FeedbackParticles.Steam, position, transform, true);
+            {
+                var effect = cue switch
+                {
+                    StationCue.Grinder => FeedbackParticles.Grounds,
+                    StationCue.Water => FeedbackParticles.WaterPour,
+                    StationCue.Milk => FeedbackParticles.Pour,
+                    StationCue.Oven => FeedbackParticles.Heat,
+                    _ => FeedbackParticles.Steam
+                };
+                emitter = BrewFeedback.Emit(effect, position, transform, true);
+            }
             if (emitter != null)
                 emitter.transform.position = position;
         }
@@ -180,6 +212,7 @@ namespace BrewRush
         {
             UpdateAudio(false);
             StopParticles();
+            ResetStirring();
         }
 
         private static void SetVisible(GameObject item, bool visible)

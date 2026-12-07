@@ -8,6 +8,7 @@ namespace BrewRush
         [SerializeField] private Transform approachWaypoint;
         [SerializeField] private Collider dropVolume;
         [SerializeField] private ItemPlacementPoint tray;
+        [SerializeField] private ItemPlacementPoint[] trays = System.Array.Empty<ItemPlacementPoint>();
         [SerializeField] private ServingLedger ledger;
 
         public Transform WaitingPosition => waitingPosition;
@@ -33,33 +34,26 @@ namespace BrewRush
 
         public override void Press()
         {
-            if (!CanServeOrder || tray == null || ledger == null)
+            if (!CanServeOrder)
                 return;
 
-            var product = tray.Occupant;
-            if (product == null || !product.isActiveAndEnabled)
+            var product = FindStagedProduct(true, out bool hasProduct);
+            if (product == null)
             {
-                ledger.ShowNotice("Place a finished product on the tray.");
+                if (hasProduct)
+                    ledger.RecordIncorrectAttempt();
+                else
+                    ledger.ShowNotice("Place a finished product on a serving spot.");
                 return;
             }
-            if (product.IsDragging || product.IsPlacementLocked)
-                return;
 
             var customer = Customer;
-            if (!ledger.IsMenuProduct(product.Definition) || product.PreparationState != ItemPreparationState.FinishedProduct ||
-                !customer.TryReceive(product.Definition))
-            {
-                ledger.RecordIncorrectAttempt();
+            if (!customer.TryReceive(product.Definition))
                 return;
-            }
 
             product.Discard();
             if (customer.Order.IsComplete)
-            {
-                if (dropVolume != null)
-                    dropVolume.enabled = false;
                 ledger.RecordPayment(customer.Order, customer.PatienceFraction, waitingPosition.position + Vector3.up * 2.82f);
-            }
             else
                 ledger.ShowNotice("Item served.");
         }
@@ -68,8 +62,6 @@ namespace BrewRush
         {
             if (Customer != customer)
                 return;
-            if (dropVolume != null)
-                dropVolume.enabled = false;
             if (ledger != null)
                 ledger.RecordLostCustomer(customer.Order);
         }
@@ -78,7 +70,7 @@ namespace BrewRush
         {
             if (CanServeOrder)
                 return "[E] Serve order";
-            if (tray != null && tray.Occupant != null)
+            if (FindStagedProduct(false, out _) != null)
                 return "Hold [LMB] to retrieve the item.";
             if (Customer == null || Customer.State == CustomerState.Leaving)
                 return "Waiting for a customer.";
@@ -89,10 +81,29 @@ namespace BrewRush
             return string.Empty;
         }
 
+        private DraggableItem FindStagedProduct(bool matchOrder, out bool hasProduct)
+        {
+            hasProduct = false;
+            int count = Mathf.Max(1, trays.Length);
+            for (int i = 0; i < count; i++)
+            {
+                var spot = trays.Length > 0 ? trays[i] : tray;
+                var product = spot != null ? spot.Occupant : null;
+                if (product == null || !product.isActiveAndEnabled || product.IsDragging || product.IsPlacementLocked)
+                    continue;
+
+                hasProduct = true;
+                if (!matchOrder || (product.PreparationState == ItemPreparationState.FinishedProduct &&
+                    ledger.IsMenuProduct(product.Definition) && Customer.CanReceive(product.Definition)))
+                    return product;
+            }
+            return null;
+        }
+
         private void LateUpdate()
         {
             if (dropVolume != null)
-                dropVolume.enabled = CanServeOrder;
+                dropVolume.enabled = ledger != null && ledger.AcceptingOrders;
         }
 
         protected override void OnDisable()

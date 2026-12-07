@@ -6,10 +6,11 @@ namespace BrewRush
     internal enum FeedbackSound
     {
         Grind, Brew, Milk, Water, Stir, Heat, Bell, Warning, Pickup, Place,
-        Arrival, Incorrect, Payment, Hover, Click, Countryside, BeansPour
+        Arrival, Incorrect, Payment, Hover, Click, Countryside, BeansPour,
+        OvenOpen, OvenClose, PlatePlace, FoodPlace, Discard
     }
 
-    internal enum FeedbackParticles { Grounds, Steam, Pour, HotFood, Smoke, Served, Snap }
+    internal enum FeedbackParticles { Grounds, Steam, Pour, WaterPour, Heat, HotFood, Smoke, Served, Snap }
 
     internal sealed class BrewFeedback : MonoBehaviour
     {
@@ -41,7 +42,9 @@ namespace BrewRush
         {
             if (!Clips.TryGetValue(sound, out var clip) || clip == null)
             {
-                clip = Resources.Load<AudioClip>("BrewRushAudio/" + sound);
+                clip = Resources.Load<AudioClip>("BrewRushAudio/Recorded/" + sound);
+                if (clip == null)
+                    clip = Resources.Load<AudioClip>("BrewRushAudio/" + sound);
                 Clips[sound] = clip;
             }
             return clip;
@@ -170,11 +173,20 @@ namespace BrewRush
                     main.gravityModifierMultiplier = .27f;
                     break;
                 case FeedbackParticles.Pour:
-                    rate = 18; tint = new Color(1f, .91f, .73f, .73f);
+                case FeedbackParticles.WaterPour:
+                    rate = 18; tint = effect == FeedbackParticles.Pour
+                        ? new Color(1f, .94f, .81f, .69f) : new Color(.79f, .92f, 1f, .48f);
                     main.startSpeed = .18f;
                     main.startSize = new ParticleSystem.MinMaxCurve(.012f, .026f);
                     main.startLifetime = .26f;
                     main.gravityModifierMultiplier = .31f;
+                    break;
+                case FeedbackParticles.Heat:
+                    rate = 4; tint = new Color(1f, .82f, .59f, .19f);
+                    main.startSpeed = .12f;
+                    main.startSize = new ParticleSystem.MinMaxCurve(.043f, .075f);
+                    main.startLifetime = .54f;
+                    main.gravityModifierMultiplier = -.075f;
                     break;
                 case FeedbackParticles.Served:
                 case FeedbackParticles.Snap:

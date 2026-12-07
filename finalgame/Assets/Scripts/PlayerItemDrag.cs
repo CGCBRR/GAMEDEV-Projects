@@ -20,6 +20,7 @@ namespace BrewRush
         private DraggableItem heldItem;
         private Mouse dragMouse;
         private float dragDepth;
+        private readonly RaycastHit[] dropHits = new RaycastHit[24];
 
         private void Awake()
         {
@@ -84,26 +85,54 @@ namespace BrewRush
             Transform body = heldItem.transform;
             float blend = 1f - Mathf.Exp(-FollowSpeed * Time.deltaTime);
 
-            if (Physics.Raycast(aim, out RaycastHit hit, interactor.Range, Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Collide) &&
-                hit.collider.TryGetComponent(out ItemPlacementPoint point) && point.CanPlace(heldItem) &&
-                FitsAt(heldItem, point.transform.position, point.transform.rotation))
+            ItemPlacementPoint point = FindDropTarget(aim);
+            if (point != null)
             {
                 Vector3 hover = point.transform.position + Vector3.up * point.DragHoverHeight;
                 if (Vector3.Distance(body.position, hover) > SnapTolerance)
-                    MoveSafely(heldItem, Vector3.Lerp(body.position, hover, blend));
+                    body.position = Vector3.Lerp(body.position, hover, blend);
                 return point;
             }
 
-            float depth = dragDepth;
-            if (Physics.Raycast(aim, out hit, depth + HalfExtents(heldItem).magnitude, Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore))
-                depth = Mathf.Clamp(hit.distance - HalfExtents(heldItem).magnitude, .18f, depth);
-
             Vector3 centerOffset = body.TransformVector(heldItem.Body.center);
-            Vector3 destination = aim.GetPoint(depth) - interactor.ViewCamera.transform.up * HoldBelowAim - centerOffset;
-            MoveSafely(heldItem, Vector3.Lerp(body.position, destination, blend));
+            Vector3 destination = aim.GetPoint(dragDepth) - interactor.ViewCamera.transform.up * HoldBelowAim - centerOffset;
+            body.position = Vector3.Lerp(body.position, destination, blend);
             return null;
+        }
+
+        private ItemPlacementPoint FindDropTarget(Ray aim)
+        {
+            int count = Physics.RaycastNonAlloc(aim, dropHits, interactor.Range, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Collide);
+            RaycastHit[] hits = dropHits;
+            if (count == dropHits.Length)
+            {
+                hits = Physics.RaycastAll(aim, interactor.Range, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Collide);
+                count = hits.Length;
+            }
+
+            ItemPlacementPoint best = null;
+            float targetDistance = float.PositiveInfinity;
+            float obstructionDistance = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                Collider collider = hits[i].collider;
+                float distance = hits[i].distance;
+                if (!collider.isTrigger)
+                {
+                    if (collider.GetComponentInParent<DraggableItem>() == null)
+                        obstructionDistance = Mathf.Min(obstructionDistance, distance);
+                    continue;
+                }
+                if (distance >= targetDistance || !collider.TryGetComponent(out ItemPlacementPoint point) ||
+                    !point.CanPlace(heldItem) || !FitsAt(heldItem, point.transform.position, point.transform.rotation))
+                    continue;
+
+                best = point;
+                targetDistance = distance;
+            }
+            return targetDistance <= obstructionDistance ? best : null;
         }
 
         private void Finish(ItemPlacementPoint target)
@@ -116,10 +145,11 @@ namespace BrewRush
                 bool placed = TryDrop(item, target);
                 if (item != null && item.IsDragging)
                     item.EndDrag(placed);
-                if (placed && !target.DiscardsItems)
+                if (placed && target.DiscardsItems)
+                    BrewFeedback.Play(FeedbackSound.Discard, .56f);
+                else if (placed)
                 {
-                    bool addedBeans = item.Definition.Id == "coffee-beans" && target.InteractionOwner is PreparationStation;
-                    BrewFeedback.Play(addedBeans ? FeedbackSound.BeansPour : FeedbackSound.Place, .70f);
+                    BrewFeedback.Play(PlacementSound(item.Definition, target), .70f);
                     BrewFeedback.Emit(FeedbackParticles.Snap, target.transform.position + Vector3.up * .028f);
                 }
                 Physics.SyncTransforms();
@@ -130,14 +160,23 @@ namespace BrewRush
                 interactor.SetDragPrompt(null);
         }
 
+        private static FeedbackSound PlacementSound(ItemDefinition definition, ItemPlacementPoint target)
+        {
+            if (definition.Id == "coffee-beans" && target.InteractionOwner is PreparationStation)
+                return FeedbackSound.BeansPour;
+            if (definition.Id == "empty-plate")
+                return FeedbackSound.PlatePlace;
+            if (definition.PreparationState is ItemPreparationState.Unheated or ItemPreparationState.Ready or ItemPreparationState.Burnt)
+                return FeedbackSound.FoodPlace;
+            return FeedbackSound.Place;
+        }
+
         internal static bool TryDrop(DraggableItem item, ItemPlacementPoint target)
         {
             if (target == null || !target.CanPlace(item) ||
                 !FitsAt(item, target.transform.position, target.transform.rotation))
                 return false;
-            Vector3 snapPosition = target.transform.position;
-            MoveSafely(item, snapPosition);
-            return Vector3.Distance(item.transform.position, snapPosition) <= Skin && target.TryPlace(item);
+            return target.TryPlace(item);
         }
 
         private void PreviewTargets(ItemPlacementPoint target)
@@ -161,21 +200,6 @@ namespace BrewRush
                     instruction = $"Release to place at {target.DisplayName}";
             }
             interactor.SetDragPrompt(instruction);
-        }
-
-        internal static void MoveSafely(DraggableItem item, Vector3 destination)
-        {
-            Transform body = item.transform;
-            Vector3 delta = destination - body.position;
-            float distance = delta.magnitude;
-            if (distance <= Mathf.Epsilon)
-                return;
-            Vector3 direction = delta / distance;
-            if (Physics.BoxCast(body.TransformPoint(item.Body.center), HalfExtents(item), direction,
-                    out RaycastHit hit, body.rotation, distance + Skin, Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore))
-                distance = Mathf.Clamp(hit.distance - Skin, 0f, distance);
-            body.position += direction * distance;
         }
 
         private static bool FitsAt(DraggableItem item, Vector3 position, Quaternion rotation)

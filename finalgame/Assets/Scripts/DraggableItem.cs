@@ -6,6 +6,7 @@ namespace BrewRush
     public sealed class DraggableItem : Interactable
     {
         [SerializeField] private ItemDefinition definition;
+        [SerializeField] private Transform liquidSurface;
 
         private Transform returnParent;
         private Pose returnPose;
@@ -18,6 +19,7 @@ namespace BrewRush
         public override bool IsAvailable => definition != null && !IsDragging;
         internal bool IsPlacementLocked => Placement != null && Placement.IsLocked;
         internal BoxCollider Body { get; private set; }
+        internal Transform LiquidSurface => liquidSurface;
 
         private void Awake()
         {

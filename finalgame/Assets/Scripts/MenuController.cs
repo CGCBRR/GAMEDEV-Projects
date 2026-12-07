@@ -99,7 +99,7 @@ namespace BrewRush
         private void ShowHowToPlay()
         {
             Open(Page.HowToPlay, "How to Play", "Serve as many customers as you can before the six-minute shift ends.", true);
-            view.Copy("WASD to move · Mouse to look · Esc to pause\nE to use a station or serve · Hold E to grind\nHold left-click to drag · Release over a marked spot", 89);
+            view.Copy("WASD to move · Mouse to look · Esc to pause\nE to use a station or serve · Hold E to grind\nHold left-click to pick up · Aim at a mark and release", 89);
             Recipe(0, "Espresso", "Grind → Brew");
             Recipe(1, "Latte", "Grind → Brew → Milk → Stir");
             Recipe(2, "Americano", "Grind → Brew → Water → Stir");

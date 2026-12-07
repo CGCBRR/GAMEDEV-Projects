@@ -34,6 +34,7 @@ namespace BrewRush
         public override InteractionMode Mode => startOnPlacement ? InteractionMode.InstructionOnly :
             holdToPrepare ? InteractionMode.Hold : InteractionMode.Press;
         protected virtual ItemPreparationState? ActiveItemState => null;
+        protected virtual PreparationStation DisplayStation => this;
         protected ItemPlacementPoint OutputPoint => outputSlot >= 0 && outputSlot < slots.Length ? slots[outputSlot] : null;
         protected DraggableItem CompletedItem => HasCompletedItem() ? completedItem : null;
         protected ServingLedger Feedback => feedback;
@@ -245,10 +246,13 @@ namespace BrewRush
             }
         }
 
-        private void UpdateView()
+        protected void UpdateView()
         {
             if (view != null)
-                view.Show(State, Progress);
+            {
+                var station = DisplayStation;
+                view.Show(station.State, station.Progress, station.OutputPoint?.Occupant);
+            }
         }
     }
 }
