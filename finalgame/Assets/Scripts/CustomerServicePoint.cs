@@ -14,7 +14,7 @@ namespace BrewRush
         public Transform ApproachWaypoint => approachWaypoint;
         public CustomerAgent Customer { get; private set; }
         public override InteractionMode Mode => InteractionMode.Press;
-        internal bool CanServeOrder => isActiveAndEnabled && Customer != null &&
+        internal bool CanServeOrder => isActiveAndEnabled && ledger != null && ledger.AcceptingOrders && Customer != null &&
             Customer.State == CustomerState.Waiting && Customer.PatienceRemaining > 0f;
 
         internal bool TryReserve(CustomerAgent customer)

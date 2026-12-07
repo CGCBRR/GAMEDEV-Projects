@@ -23,6 +23,7 @@ namespace BrewRush
         public int IncorrectServingAttempts { get; private set; }
         public int ResolvedCustomers => CustomersServed + CustomersLost;
         public float SatisfactionPercentage => ResolvedCustomers == 0 ? 0f : 100f * CustomersServed / ResolvedCustomers;
+        internal bool AcceptingOrders { get; set; } = true;
 
         private void Awake()
         {
@@ -40,7 +41,7 @@ namespace BrewRush
 
         internal void RecordPayment(CustomerOrder order, float patienceFraction, Vector3 location)
         {
-            if (order == null || !order.IsComplete)
+            if (!AcceptingOrders || order == null || !order.IsComplete)
                 return;
 
             int subtotal = 0;
@@ -68,16 +69,20 @@ namespace BrewRush
                 audioSource.PlayOneShot(successSound);
         }
 
-        internal void RecordLostCustomer(CustomerOrder order)
+        internal void RecordLostCustomer(CustomerOrder order, bool announce = true)
         {
             if (order == null || !order.TryResolve(false))
                 return;
             CustomersLost++;
             RefreshHud();
+            if (announce)
+                hud?.ShowNotice("Customer left.", true);
         }
 
         internal void RecordIncorrectAttempt()
         {
+            if (!AcceptingOrders)
+                return;
             IncorrectServingAttempts++;
             RefreshHud();
             if (hud != null)

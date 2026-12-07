@@ -27,6 +27,7 @@ namespace BrewRush
         private float readyElapsed;
         private float doorAngle;
         private DraggableItem timedFood;
+        private bool warningShown;
 
         protected override ItemPreparationState? ActiveItemState => ItemPreparationState.Heating;
 
@@ -64,6 +65,7 @@ namespace BrewRush
             {
                 timedFood = food;
                 readyElapsed = 0f;
+                warningShown = false;
             }
             else if (food != null && food.PreparationState == ItemPreparationState.Ready && !food.IsDragging)
                 TickBurnTimer(food, Time.deltaTime);
@@ -77,6 +79,11 @@ namespace BrewRush
         private void TickBurnTimer(DraggableItem food, float deltaTime)
         {
             readyElapsed += deltaTime;
+            if (!warningShown && IsCloseToBurning)
+            {
+                warningShown = true;
+                Feedback?.ShowNotice(food.Definition.Id == "heated-bread" ? "Bread is burning!" : "Croissant is burning!");
+            }
             if (readyElapsed < burnDelay)
                 return;
 

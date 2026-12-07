@@ -22,6 +22,8 @@ namespace BrewRush
         [SerializeField] private string processingInstruction;
         [SerializeField] private string[] loadInstructions = Array.Empty<string>();
         [SerializeField] private PreparationStationView view;
+        [SerializeField] private ServingLedger feedback;
+        [SerializeField] private string completionNotice;
 
         private RecipeDefinition activeRecipe;
         private DraggableItem completedItem;
@@ -34,6 +36,7 @@ namespace BrewRush
         protected virtual ItemPreparationState? ActiveItemState => null;
         protected ItemPlacementPoint OutputPoint => outputSlot >= 0 && outputSlot < slots.Length ? slots[outputSlot] : null;
         protected DraggableItem CompletedItem => HasCompletedItem() ? completedItem : null;
+        protected ServingLedger Feedback => feedback;
 
         public override string GetInstruction(bool isHolding)
         {
@@ -193,6 +196,8 @@ namespace BrewRush
             activeRecipe = null;
             State = PreparationState.Completed;
             UpdateView();
+            if (!string.IsNullOrEmpty(completionNotice))
+                feedback?.ShowNotice(completionNotice);
         }
 
         private bool HasCompletedItem()

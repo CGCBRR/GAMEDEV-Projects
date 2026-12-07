@@ -53,9 +53,10 @@ namespace BrewRush
             return -1;
         }
 
-        internal static CustomerOrder Generate(ItemDefinition[] menu)
+        internal static CustomerOrder Generate(ItemDefinition[] menu, float twoItemChance)
         {
-            var items = new ItemDefinition[Random.Range(1, 3)];
+            var items = new ItemDefinition[(twoItemChance >= 1f ||
+                (twoItemChance > 0f && Random.value < twoItemChance)) ? 2 : 1];
             for (int i = 0; i < items.Length; i++)
                 items[i] = menu[Random.Range(0, menu.Length)];
             return new CustomerOrder(items);

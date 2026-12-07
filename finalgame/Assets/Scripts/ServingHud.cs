@@ -19,10 +19,8 @@ namespace BrewRush
 
         internal void Refresh(ServingLedger ledger)
         {
-            string satisfaction = ledger.ResolvedCustomers == 0 ? "—" : $"{Mathf.RoundToInt(ledger.SatisfactionPercentage)}%";
-            earningsLabel.text = $"EARNINGS  {ServingLedger.Money(ledger.TotalEarningsCents)}    TIPS  {ServingLedger.Money(ledger.TotalTipsCents)}";
-            customerLabel.text = $"SERVED {ledger.CustomersServed}    LOST {ledger.CustomersLost}    INCORRECT {ledger.IncorrectServingAttempts}\n" +
-                                 $"SATISFACTION {satisfaction}";
+            earningsLabel.text = $"EARNINGS\n{ServingLedger.Money(ledger.TotalEarningsCents)}";
+            customerLabel.text = $"ORDERS COMPLETED\n{ledger.CustomersServed}";
         }
 
         internal void ShowNotice(string message, bool incorrect)
