@@ -26,7 +26,7 @@ namespace BrewRush
         internal void ShowNotice(string message, bool incorrect)
         {
             noticeLabel.text = message;
-            noticeBackground.color = incorrect ? new Color32(124, 57, 47, 241) : new Color32(34, 78, 62, 241);
+            noticeBackground.color = incorrect ? new Color32(249, 219, 200, 250) : new Color32(222, 236, 213, 250);
             notice.SetActive(true);
             noticeTime = 2f;
         }

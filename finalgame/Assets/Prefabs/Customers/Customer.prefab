@@ -410,7 +410,7 @@ RectTransform:
   m_GameObject: {fileID: 943785005235795280}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.00415, y: 0.00415, z: 0.00415}
+  m_LocalScale: {x: 0.00438, y: 0.00438, z: 0.00438}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2655142876235003444}
@@ -470,9 +470,9 @@ MonoBehaviour:
     caption: {fileID: 7406097716492256898}
     checkmark: {fileID: 5535308861660095980}
   patienceFill: {fileID: 5677591191484908378}
-  highPatience: {r: 0.24, g: 0.66, b: 0.4, a: 1}
-  mediumPatience: {r: 0.91, g: 0.64, b: 0.16, a: 1}
-  lowPatience: {r: 0.81, g: 0.28, b: 0.22, a: 1}
+  highPatience: {r: 0.2980392, g: 0.5294118, b: 0.345098, a: 1}
+  mediumPatience: {r: 0.8588235, g: 0.6431373, b: 0.2, a: 1}
+  lowPatience: {r: 0.7372549, g: 0.2823529, b: 0.2078431, a: 1}
 --- !u!1 &1037327420500304690
 GameObject:
   m_ObjectHideFlags: 0
@@ -688,7 +688,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -32}
-  m_SizeDelta: {x: 155, y: 9}
+  m_SizeDelta: {x: 155, y: 11}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3403753499231237089
 CanvasRenderer:
@@ -1992,8 +1992,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.21568628, g: 0.16862746, b: 0.14901961, a: 1}
+    rgba: 4280495168
+  m_fontColor: {r: 0.2509804, g: 0.172549, b: 0.1372549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2010,13 +2010,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.2
-  m_fontSizeBase: 13.2
+  m_fontSize: 14.2
+  m_fontSizeBase: 14.2
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -2859,8 +2859,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.21568628, g: 0.16862746, b: 0.14901961, a: 1}
+    rgba: 4280495168
+  m_fontColor: {r: 0.2509804, g: 0.172549, b: 0.1372549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2877,13 +2877,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.2
-  m_fontSizeBase: 13.2
+  m_fontSize: 14.2
+  m_fontSizeBase: 14.2
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3714,7 +3714,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -32}
-  m_SizeDelta: {x: 153, y: 7}
+  m_SizeDelta: {x: 153, y: 9}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1284280976854217867
 CanvasRenderer:

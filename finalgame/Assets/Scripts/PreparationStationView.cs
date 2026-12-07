@@ -24,6 +24,9 @@ namespace BrewRush
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private MaterialPropertyBlock liquidProperties;
+        private MaterialPropertyBlock progressProperties;
+        private Renderer progressRenderer;
+        private PreparationState previousProgressState;
         private AudioSource loopSource;
         private ParticleSystem emitter;
 
@@ -31,7 +34,23 @@ namespace BrewRush
         {
             SetVisible(progressBar, state != PreparationState.Idle);
             if (barFill != null)
+            {
                 barFill.localScale = new Vector3(progress, 1f, 1f);
+                if (progressProperties == null || previousProgressState != state)
+                {
+                    progressRenderer ??= barFill.GetComponentInChildren<Renderer>(true);
+                    if (progressRenderer != null)
+                    {
+                        progressProperties ??= new MaterialPropertyBlock();
+                        progressRenderer.GetPropertyBlock(progressProperties);
+                        progressProperties.SetColor(BaseColor, state == PreparationState.Processing
+                            ? new Color32(246, 198, 116, 255)
+                            : new Color32(171, 212, 149, 255));
+                        progressRenderer.SetPropertyBlock(progressProperties);
+                    }
+                    previousProgressState = state;
+                }
+            }
 
             bool processing = state == PreparationState.Processing;
             SetVisible(effects, processing);

@@ -40,23 +40,28 @@ namespace BrewRush
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         }
 
-        internal void Open(string title, string subtitle, bool standalone)
+        internal void Open(string title, string subtitle, bool standalone, bool titleScreen)
         {
             Hide();
             var shade = Rect("Backdrop", canvas);
             backdrop = shade.gameObject;
             Stretch(shade, Vector2.zero, Vector2.one);
-            Image(shade, standalone ? new Color32(225, 232, 213, 255) : new Color32(48, 38, 31, 187), false)
+            Image(shade, new Color32(43, 33, 25, titleScreen ? (byte)20 : standalone ? (byte)126 : (byte)183), false)
                 .raycastTarget = true;
             card = Rect("Menu Card", shade);
-            card.sizeDelta = new Vector2(638, 0);
+            card.sizeDelta = new Vector2(titleScreen ? 482 : 654, 0);
+            if (titleScreen)
+            {
+                card.anchorMin = card.anchorMax = card.pivot = new Vector2(0, .5f);
+                card.anchoredPosition = new Vector2(66, 0);
+            }
             Image(card, Cream);
             var shadow = card.gameObject.AddComponent<Shadow>();
             shadow.effectColor = new Color32(48, 31, 22, 75);
             shadow.effectDistance = new Vector2(0, -7);
             var layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(42, 42, 27, 32);
-            layout.spacing = 9;
+            layout.padding = new RectOffset(38, 38, 27, 32);
+            layout.spacing = titleScreen ? 11 : 7;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -65,10 +70,10 @@ namespace BrewRush
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var accent = Row("Sage Accent", 6);
             Image(accent, Sage);
-            Label(Row("Title", title == "BREW RUSH" ? 78 : 64), title, title == "BREW RUSH" ? 61 : 42, Brown)
+            Label(Row("Title", titleScreen ? 80 : 58), title, titleScreen ? 65 : 41, Brown)
                 .fontStyle = FontStyles.Bold;
             if (!string.IsNullOrEmpty(subtitle))
-                Label(Row("Subtitle", 48), subtitle, 23, Brown);
+                Label(Row("Subtitle", 52), subtitle, titleScreen ? 24 : 21, Brown);
         }
 
         internal void Hide()
@@ -87,6 +92,50 @@ namespace BrewRush
             label.alignment = TextAlignmentOptions.MidlineLeft;
             label.margin = new Vector4(15, 0, 9, 0);
             label.lineSpacing = 4f;
+        }
+
+        internal void Recipe(string title, string steps, Sprite icon)
+        {
+            var row = Row(title, 34);
+            Image(row, LightSage);
+            if (icon != null)
+            {
+                var iconRect = Region("Product Icon", row, .016f, .083f);
+                iconRect.offsetMin = new Vector2(0, 2);
+                iconRect.offsetMax = new Vector2(0, -2);
+                var picture = Image(iconRect, Color.white, false);
+                picture.sprite = icon;
+                picture.preserveAspect = true;
+            }
+            Label(Region("Product", row, .10f, .34f), title, 20, Brown).alignment = TextAlignmentOptions.MidlineLeft;
+            Label(Region("Steps", row, .35f, .98f), steps, 19, Brown).alignment = TextAlignmentOptions.MidlineLeft;
+        }
+
+        internal void Stat(string title, string amount, bool featured = false)
+        {
+            var row = Row(title, featured ? 40 : 31);
+            Image(row, featured ? LightSage : new Color32(244, 232, 211, 255));
+            Label(Region("Metric", row, .035f, .75f), title, 20, Brown).alignment = TextAlignmentOptions.MidlineLeft;
+            var value = Label(Region("Value", row, .75f, .965f), amount, featured ? 24 : 21, Brown);
+            value.alignment = TextAlignmentOptions.MidlineRight;
+            value.fontStyle = FontStyles.Bold;
+        }
+
+        internal void Rating(int stars, Sprite star)
+        {
+            if (star != null)
+            {
+                var row = Row("Rating Stars", 32);
+                for (int i = 0; i < 5; i++)
+                {
+                    var icon = Rect($"Star {i + 1}", row);
+                    icon.anchoredPosition = new Vector2((i - 2) * 37, 0);
+                    icon.sizeDelta = new Vector2(30, 30);
+                    var image = Image(icon, i < stars ? new Color32(161, 106, 39, 255) : Track, false);
+                    image.sprite = star;
+                }
+            }
+            Label(Row("Rating Description", 24), $"Overall rating  {stars} / 5 stars", 18, Brown);
         }
 
         internal void Button(string title, Action onClick, bool primary = false)
@@ -219,7 +268,7 @@ namespace BrewRush
             colors.highlightedColor = Color.Lerp(color, strong ? Color.white : Sage, .21f);
             colors.selectedColor = colors.highlightedColor;
             colors.pressedColor = Color.Lerp(color, Brown, .21f);
-            colors.fadeDuration = .08f;
+            colors.fadeDuration = .14f;
             item.colors = colors;
         }
 

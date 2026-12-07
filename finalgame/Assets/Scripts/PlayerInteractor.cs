@@ -23,6 +23,8 @@ namespace BrewRush
         internal Camera ViewCamera => viewCamera;
         internal float Range => interactionDistance;
         internal Ray AimRay => new Ray(viewCamera.transform.position, viewCamera.transform.forward);
+        [SerializeField] private GameObject promptPlate;
+
         internal void HidePrompt() => ShowPrompt(null);
 
         private void Start()
@@ -164,6 +166,8 @@ namespace BrewRush
                 prompt.text = instruction;
             if (prompt.gameObject.activeSelf != show)
                 prompt.gameObject.SetActive(show);
+            if (promptPlate != null && promptPlate.activeSelf != show)
+                promptPlate.SetActive(show);
         }
     }
 }

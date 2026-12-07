@@ -37,6 +37,8 @@ namespace BrewRush
             float progress = elapsed / duration;
             Position(progress);
             label.alpha = 1f - Mathf.InverseLerp(.55f, 1f, progress);
+            float entrance = Mathf.Clamp01(progress / .23f);
+            rect.localScale = Vector3.one * (.92f + .08f * entrance + .13f * Mathf.Sin(entrance * Mathf.PI));
         }
 
         private void Position(float progress)

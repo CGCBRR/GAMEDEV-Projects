@@ -15,6 +15,8 @@ namespace BrewRush
         private enum Page { Hidden, Main, HowToPlay, Pause, Settings, Confirm, Results }
         [SerializeField] private TMP_FontAsset font;
         [SerializeField] private AudioClip musicClip;
+        [SerializeField] private ItemDefinition[] recipeProducts;
+        [SerializeField] private Sprite ratingStar;
         private static bool restartOnLoad;
         private GameManager game;
         private AudioSource music;
@@ -88,9 +90,19 @@ namespace BrewRush
         {
             Open(Page.HowToPlay, "How to Play", "Serve as many customers as you can before the six-minute shift ends.", true);
             view.Copy("WASD to move · Mouse to look · Esc to pause\nE to use a station or serve · Hold E to grind\nHold left-click to drag · Release over a marked spot", 89);
-            view.Copy("<b>Espresso</b>   Grind → Brew\n<b>Latte</b>   Grind → Brew → Milk → Stir\n<b>Americano</b>   Grind → Brew → Water → Stir\n<b>Toast</b>   Heat → Plate\n<b>Croissant</b>   Heat → Plate", 139);
+            Recipe(0, "Espresso", "Grind → Brew");
+            Recipe(1, "Latte", "Grind → Brew → Milk → Stir");
+            Recipe(2, "Americano", "Grind → Brew → Water → Stir");
+            Recipe(3, "Toast", "Heat → Plate");
+            Recipe(4, "Croissant", "Heat → Plate");
             view.Copy("Match the customer's order bubble. Place each finished item on their tray and press E to serve.", 57);
             view.Button("Back", ShowMain, true);
+        }
+
+        private void Recipe(int index, string title, string steps)
+        {
+            var product = recipeProducts != null && index < recipeProducts.Length ? recipeProducts[index] : null;
+            view.Recipe(title, steps, product != null ? product.Icon : null);
         }
 
         private void ShowPause()
@@ -159,13 +171,15 @@ namespace BrewRush
             UnlockCursor();
             GameSettings.SaveBest(ledger.TotalEarningsCents);
             int stars = ledger.CustomersServed == 0 ? 0 : Mathf.Clamp(Mathf.CeilToInt(ledger.SatisfactionPercentage / 20f), 1, 5);
-            Open(Page.Results, "Shift complete", $"Overall rating  {stars} / 5 stars");
-            view.Copy($"<b>Total earnings</b>   {ServingLedger.Money(ledger.TotalEarningsCents)}\n" +
-                $"Total tips   {ServingLedger.Money(ledger.TotalTipsCents)}\n" +
-                $"Customers served   {ledger.CustomersServed}\nCustomers lost   {ledger.CustomersLost}\n" +
-                $"Incorrect serving attempts   {ledger.IncorrectServingAttempts}\n" +
-                $"Customer satisfaction   {ledger.SatisfactionPercentage:0.#}%\n" +
-                $"<b>Personal best earnings</b>   {ServingLedger.Money(GameSettings.BestEarnings)}", 205);
+            Open(Page.Results, "Shift complete", "");
+            view.Rating(stars, ratingStar);
+            view.Stat("Total earnings", ServingLedger.Money(ledger.TotalEarningsCents), true);
+            view.Stat("Total tips", ServingLedger.Money(ledger.TotalTipsCents));
+            view.Stat("Customers served", ledger.CustomersServed.ToString());
+            view.Stat("Customers lost", ledger.CustomersLost.ToString());
+            view.Stat("Incorrect serving attempts", ledger.IncorrectServingAttempts.ToString());
+            view.Stat("Customer satisfaction", $"{ledger.SatisfactionPercentage:0.#}%");
+            view.Stat("Personal best earnings", ServingLedger.Money(GameSettings.BestEarnings), true);
             view.Button("Play Again", () => Load("FoodTruck", true), true);
             view.Button("Main Menu", () => Load("MainMenu"));
         }
@@ -173,7 +187,7 @@ namespace BrewRush
         private void Open(Page target, string title, string subtitle, bool standalone = false)
         {
             page = target;
-            view.Open(title, subtitle, standalone);
+            view.Open(title, subtitle, standalone, target == Page.Main);
         }
 
         private void Load(string scene, bool restart = false)

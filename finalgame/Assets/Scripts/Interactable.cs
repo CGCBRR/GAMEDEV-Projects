@@ -24,7 +24,7 @@ namespace BrewRush
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorProperty = Shader.PropertyToID("_Color");
-        private static readonly Color HighlightColor = new Color(0.48f, 0.95f, 0.96f);
+        private static readonly Color HighlightColor = new Color32(183, 223, 162, 255);
         private readonly List<(Renderer renderer, int slot, MaterialPropertyBlock original)> tints = new();
 
         public virtual InteractionMode Mode => interactionMode;
