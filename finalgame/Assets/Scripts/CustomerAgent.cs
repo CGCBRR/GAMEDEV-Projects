@@ -23,6 +23,10 @@ namespace BrewRush
         [SerializeField] private Transform rightArm;
         [SerializeField] private Renderer[] jacketRenderers = Array.Empty<Renderer>();
         [SerializeField] private Material[] jacketColors = Array.Empty<Material>();
+        [SerializeField] private GameObject capCrown;
+        [SerializeField] private GameObject capBrim;
+        [SerializeField] private GameObject scarf;
+        [SerializeField] private GameObject satchelStrap;
 
         private CustomerServicePoint stop;
         private Camera playerCamera;
@@ -169,9 +173,15 @@ namespace BrewRush
         {
             if (jacketColors.Length == 0)
                 return;
-            Material color = jacketColors[UnityEngine.Random.Range(0, jacketColors.Length)];
+            int outfit = UnityEngine.Random.Range(0, jacketColors.Length);
+            Material color = jacketColors[outfit];
             foreach (var renderer in jacketRenderers)
                 renderer.sharedMaterial = color;
+            bool wearsCap = outfit % 2 == 0;
+            if (capCrown != null) capCrown.SetActive(wearsCap);
+            if (capBrim != null) capBrim.SetActive(wearsCap);
+            if (scarf != null) scarf.SetActive(outfit % 4 != 2);
+            if (satchelStrap != null) satchelStrap.SetActive(outfit % 4 != 0);
         }
 
         private void OnDisable()
