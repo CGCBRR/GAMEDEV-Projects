@@ -4,6 +4,7 @@
 
 ## Deliverables
 **Watch the walkthrough:** https://youtu.be/-tWvKkpnye8
+
 **Technical and Non-technical Documents:**
 - [User Manual (PDF)](finalgame/Documents/BrewRush_UserManual.pdf)
 - [Technical Design Document (PDF)](finalgame/Documents/BrewRush_TechnicalDesignDocument.pdf)
