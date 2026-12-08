@@ -6,6 +6,9 @@
 
 Brew Rush is a single-player, first-person Unity game for PC. You run a coffee truck in a park. Prepare drinks and pastries and serve as many customers as you can before the six-minute shift ends.
 
+- [User Manual (PDF)](finalgame/Documents/BrewRush_UserManual.pdf)
+- [Technical Design Document (PDF)](finalgame/Documents/BrewRush_TechnicalDesignDocument.pdf)
+
 ## Game Features
 
 - Three phases with faster customer arrivals and shorter patience as the shift progresses.
